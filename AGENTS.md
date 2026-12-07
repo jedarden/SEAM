@@ -75,10 +75,17 @@ appears.
 restore manifests there. New infrastructure configuration goes directly to the
 authoritative `declarative-config` repository paths named by that pointer.
 
-The same pointer rule covers CI. The live **seam-ci WorkflowTemplate** lives
-only in `jedarden/declarative-config` at
-`k8s/iad-ci/argo-workflows/seam-ci-workflowtemplate.yml` — edit CI behavior
-there and let the `argo-workflows-ns-iad-ci` ArgoCD app sync it. The in-repo
+The same pointer rule covers CI. **iad-ci is retired** (unschedulable since
+2026-11-30, hard stop 2026-12-08 17:00 CT) and nothing may depend on it. CI
+moves to the ardenone-cluster Argo Workflows `ci` lane (namespace `ci`; shared `argo-ci-templates` library vendored under `declarative-config/k8s/ardenone-cluster/ci/`, one ci-generic Sensor `declarative-config/k8s/ardenone-cluster/argo-events/ci-generic-sensor.yml`, Forgejo push webhook to `https://webhooks-ardenone-cluster.ardenone.com/ci-push`). seam-ci is move-list row 24
+(`declarative-config/docs/spot-exit/ci-move-list.md`): **NEEDS-PORT on
+ardenone-cluster, tracked by `declarat-33d4f455`**; a port uses the shared
+library and Sensor, not a per-repo WorkflowTemplate
+(`declarative-config/docs/spot-exit/ci-skeleton.md`). The last seam-ci
+WorkflowTemplate lived only in `jedarden/declarative-config` at
+`k8s/iad-ci/argo-workflows/seam-ci-workflowtemplate.yml`, synced by the
+`argo-workflows-ns-iad-ci` ArgoCD app; do not edit it to change CI behavior
+now — change the port instead. The in-repo
 file `declarative-config/k8s/iad-ci/argo-workflows/seam-ci.yaml` is a pointer
 only (bead `seam-5515cac0`, 2026-09-25): it held a stale early snapshot that
 ArgoCD never applied, and editing a copy like that changes no CI behavior
@@ -114,9 +121,17 @@ is how work gets lost.
 
 ## The seam-ci gate
 
-Every push to `main` runs **seam-ci** on iad-ci, which runs the *whole*
+Every push to `main` ran **seam-ci** on iad-ci, which ran the *whole*
 `scripts/definition-of-done.sh --all` (gofmt, vet, golangci-lint,
-`go test -race`, seam lint, benchmark gate) against a fresh clone. The fleet
+`go test -race`, seam lint, benchmark gate) against a fresh clone.
+
+> **Until seam-ci is ported to the ardenone-cluster `ci` lane (row 24,
+> NEEDS-PORT, `declarat-33d4f455`) there is no remote gate.**
+> `scripts/ci-gate.sh` still queries iad-ci and reports `pending` (exit 3)
+> or `error` (exit 2) — both *hold*, never green. Run
+> `scripts/definition-of-done.sh --all` yourself before pushing; the
+> pre-commit fast lane is not the full gate. Watch ported runs read-only
+> with `kubectl --server=http://traefik-ardenone-cluster:8001 -n ci get workflows`. The fleet
 twice landed long stretches of commits on top of a red gate — 25+ commits
 between 2026-08-27 and 08-31 while `verify` was failing — because a red gate
 was treated as someone else's problem. It is not:

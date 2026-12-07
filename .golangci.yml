@@ -1,6 +1,7 @@
 # golangci-lint contract for SEAM.
 #
-# CI (iad-ci seam-ci-workflowtemplate.yml) runs
+# CI (seam-ci; was iad-ci seam-ci-workflowtemplate.yml, iad-ci retired 2026-12-08;
+# NEEDS-PORT to the ardenone-cluster ci lane, declarat-33d4f455) runs
 #   golangci-lint run --max-issues-per-linter=0 --max-same-issues=0 ./...
 # with no linter selection flags, so this file IS the gate: the v2 defaults
 # (errcheck, govet, staticcheck, unused) all stay enabled, and everything

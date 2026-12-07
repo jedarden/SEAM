@@ -766,7 +766,9 @@ echo "=== OpenBao bypass pen-test complete ==="
 **Daily Security Scan:**
 
 ```yaml
-# declarative-config/k8s/iad-ci/argo-workflows/seam-security-scan.yaml
+# Proposed. iad-ci is retired (2026-12-08): a scheduled scan belongs on the
+# ardenone-cluster ci lane (declarative-config/k8s/ardenone-cluster/ci/),
+# created suspended per ci-skeleton.md T2 rules, not on iad-ci.
 apiVersion: argoproj.io/v1alpha1
 kind: WorkflowTemplate
 metadata:

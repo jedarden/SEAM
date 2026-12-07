@@ -125,15 +125,22 @@ BenchmarkOpenBaoColdCache/Size-small-8    1000    1234567 ns/op    2048 B/op    
 
 ## CI Integration
 
-Benchmarks run automatically in CI via the `seam-benchmark` WorkflowTemplate.
+> **iad-ci is retired (2026-12-08).** The `seam-benchmark` / seam-ci benchmark
+> gate is NEEDS-PORT to the ardenone-cluster Argo Workflows `ci` lane (namespace `ci`; shared `argo-ci-templates` library vendored under `declarative-config/k8s/ardenone-cluster/ci/`, one ci-generic Sensor `declarative-config/k8s/ardenone-cluster/argo-events/ci-generic-sensor.yml`, Forgejo push webhook to `https://webhooks-ardenone-cluster.ardenone.com/ci-push`), tracked by `declarat-33d4f455`
+> (move-list row 24). The iad-ci commands below are historical and no longer
+> work; there is no agent submit path on ardenone-cluster (the
+> `traefik-ardenone-cluster:8001` proxy is read-only). Until the port lands,
+> run benchmarks locally (above).
 
-**Manual trigger:**
+Benchmarks ran automatically in CI via the `seam-benchmark` WorkflowTemplate.
+
+**Manual trigger (historical, iad-ci):**
 ```bash
 kubectl --kubeconfig=/home/coding/.kube/iad-ci.kubeconfig \
   create -f declarative-config/k8s/iad-ci/argo-workflows/seam-benchmark.yaml
 ```
 
-**Regression check:**
+**Regression check (historical, iad-ci):**
 ```bash
 kubectl --kubeconfig=/home/coding/.kube/iad-ci.kubeconfig \
   create -f - <<EOF

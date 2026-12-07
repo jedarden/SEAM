@@ -9,7 +9,15 @@ The following OpenBao workflow templates are available for write and provisionin
 1. **openbao-write-test.yaml** - Testing template for write operations
 2. **openbao-provision-resources.yaml** - Production template for resource provisioning
 
-Both templates are located in: `declarative-config/k8s/iad-ci/argo-workflows/`
+> **iad-ci is retired (2026-12-08).** The workflows below ran on iad-ci and the
+> `~/.kube/iad-ci.kubeconfig` commands no longer work. These are one-shot admin
+> workflows (move-list section 1e in `declarative-config/docs/spot-exit/ci-move-list.md`):
+> retire them, or the owner re-creates them as WorkflowTemplates on ardenone-cluster
+> on demand, tracked by `declarat-33d4f455`. For in-cluster secret generation the
+> `openbao-provision-resources` route must exist on ardenone-cluster against
+> openbao-v2 first (same section). Treat the commands below as historical.
+
+Both templates were located in: `declarative-config/k8s/iad-ci/argo-workflows/`
 
 ---
 

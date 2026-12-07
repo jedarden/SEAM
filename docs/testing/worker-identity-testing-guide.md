@@ -304,15 +304,13 @@ go test -v ./internal/server -run TestConcurrentWorkerIdentityCreation
 go test -race -v ./internal/server -run WorkerIdentity
 ```
 
-### Via Remote CI (iad-ci)
+### Via Remote CI (ardenone-cluster `ci` lane)
 
-According to the SEAM project documentation, Rust tests are offloaded to iad-ci, but this is a Go project. To run Go tests:
-
-```bash
-# The project uses standard Go tooling
-# Submit to iad-ci Argo Workflow if configured
-# Otherwise, run locally with Go installed
-```
+iad-ci is retired (2026-12-08). SEAM's remote gate, `seam-ci`, is
+NEEDS-PORT to the ardenone-cluster Argo Workflows `ci` lane (namespace `ci`; shared `argo-ci-templates` library vendored under `declarative-config/k8s/ardenone-cluster/ci/`, one ci-generic Sensor `declarative-config/k8s/ardenone-cluster/argo-events/ci-generic-sensor.yml`, Forgejo push webhook to `https://webhooks-ardenone-cluster.ardenone.com/ci-push`), tracked by `declarat-33d4f455` (move-list row 24).
+Until it lands, run the Go tests locally (above) or the full gate with
+`scripts/definition-of-done.sh --all`. Ported runs are visible read-only with
+`kubectl --server=http://traefik-ardenone-cluster:8001 -n ci get workflows`.
 
 ### Manual Verification
 

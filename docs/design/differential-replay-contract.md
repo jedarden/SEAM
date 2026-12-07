@@ -196,7 +196,9 @@ stays a pure function of two responses + secrets + options.
   run root-module commands only; the workflow-side equivalent of G2 is a
   lane that runs the same module gate in iad-ci. The template is
   GitOps-managed in `jedarden/declarative-config`
-  (`k8s/iad-ci/argo-workflows/seam-ci-workflowtemplate.yml`) — a separate
+  (`k8s/iad-ci/argo-workflows/seam-ci-workflowtemplate.yml`; iad-ci is
+  retired 2026-12-08 and seam-ci is NEEDS-PORT to the ardenone-cluster `ci`
+  lane, `declarat-33d4f455`) — a separate
   repository, so that lane addition is a deliberate cross-repo follow-up,
   not something this document can wire by existing. Until it lands, the
   module gate is enforced wherever the Definition of Done runs (pre-commit,

@@ -27,6 +27,14 @@ This runbook provides step-by-step procedures for testing and verifying the secu
 > carry a legacy rule for it only until the old paths retire. If your
 > deployment sets `SEAM_VAULT_BASE_DIR`, substitute that base throughout.
 
+> **iad-ci is retired (2026-12-08).** The workflows below ran on iad-ci and the
+> `~/.kube/iad-ci.kubeconfig` commands no longer work. These are one-shot admin
+> workflows (move-list section 1e in `declarative-config/docs/spot-exit/ci-move-list.md`):
+> retire them, or the owner re-creates them as WorkflowTemplates on ardenone-cluster
+> on demand, tracked by `declarat-33d4f455`. For in-cluster secret generation the
+> `openbao-provision-resources` route must exist on ardenone-cluster against
+> openbao-v2 first (same section). Treat the commands below as historical.
+
 ## Prerequisites
 
 ### Required Access
