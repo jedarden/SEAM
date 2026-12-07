@@ -1,0 +1,1013 @@
+{
+  "destination-namespace": {
+    "at": "2026-12-07T22:06:56.976726+00:00",
+    "command": [
+      "kubectl",
+      "--server=http://traefik-ardenone-cluster:8001",
+      "--request-timeout=8s",
+      "get",
+      "namespace",
+      "seam",
+      "-o",
+      "json"
+    ],
+    "exit": 1,
+    "error_class": "not_found"
+  },
+  "source-tailnet-service": {
+    "at": "2026-12-07T22:06:57.486637+00:00",
+    "command": [
+      "kubectl",
+      "--server=http://traefik-rs-manager:8001",
+      "--request-timeout=8s",
+      "get",
+      "service",
+      "seam-tailscale",
+      "-n",
+      "seam",
+      "-o",
+      "json"
+    ],
+    "exit": 0,
+    "name": "seam-tailscale",
+    "uid": "7f04a46b-1187-43dd-9db7-cfa7b04be11e",
+    "status": {
+      "conditions": [
+        {
+          "lastTransitionTime": "2026-11-20T10:45:06Z",
+          "message": "ProxyCreated",
+          "reason": "ProxyCreated",
+          "status": "True",
+          "type": "TailscaleProxyReady"
+        }
+      ],
+      "loadBalancer": {}
+    },
+    "conditions": [
+      {
+        "lastTransitionTime": "2026-11-20T10:45:06Z",
+        "message": "ProxyCreated",
+        "reason": "ProxyCreated",
+        "status": "True",
+        "type": "TailscaleProxyReady"
+      }
+    ]
+  },
+  "destination-provision-capability": {
+    "at": "2026-12-07T22:03:59.605134+00:00",
+    "command": [
+      "bao-as",
+      "openbao-v2-provision",
+      "bao",
+      "token",
+      "capabilities",
+      "secret/data/ardenone-cluster/seam/providers/subq/api-key"
+    ],
+    "exit": 0,
+    "capabilities": [
+      "create",
+      "update"
+    ]
+  },
+  "destination-read-capability": {
+    "at": "2026-12-07T22:04:00.855104+00:00",
+    "command": [
+      "bao-as",
+      "openbao-v2",
+      "bao",
+      "token",
+      "capabilities",
+      "secret/metadata/ardenone-cluster/seam/providers/subq/api-key"
+    ],
+    "exit": 0,
+    "capabilities": [
+      "list",
+      "read"
+    ]
+  },
+  "destination-role-capability": {
+    "at": "2026-12-07T22:04:01.387616+00:00",
+    "command": [
+      "bao-as",
+      "openbao-v2",
+      "bao",
+      "token",
+      "capabilities",
+      "auth/kubernetes/role/seam"
+    ],
+    "exit": 0,
+    "capabilities": [
+      "deny"
+    ]
+  },
+  "destination-leaf-metadata": [
+    {
+      "path": "secret/ardenone-cluster/seam/providers/subq/api-key",
+      "command": [
+        "bao-as",
+        "openbao-v2",
+        "bao",
+        "kv",
+        "metadata",
+        "get",
+        "-format=json",
+        "secret/ardenone-cluster/seam/providers/subq/api-key"
+      ],
+      "at": "2026-12-07T22:06:10.081315+00:00",
+      "exit": 2,
+      "error_class": "not_found"
+    },
+    {
+      "path": "secret/ardenone-cluster/seam/routes/unifi/api-key",
+      "command": [
+        "bao-as",
+        "openbao-v2",
+        "bao",
+        "kv",
+        "metadata",
+        "get",
+        "-format=json",
+        "secret/ardenone-cluster/seam/routes/unifi/api-key"
+      ],
+      "at": "2026-12-07T22:06:10.082071+00:00",
+      "exit": 2,
+      "error_class": "not_found"
+    },
+    {
+      "path": "secret/ardenone-cluster/seam/registry/ghcr-pull",
+      "command": [
+        "bao-as",
+        "openbao-v2",
+        "bao",
+        "kv",
+        "metadata",
+        "get",
+        "-format=json",
+        "secret/ardenone-cluster/seam/registry/ghcr-pull"
+      ],
+      "at": "2026-12-07T22:06:10.082226+00:00",
+      "exit": 2,
+      "error_class": "not_found"
+    },
+    {
+      "path": "secret/ardenone-cluster/seam/tailscale/api-key",
+      "command": [
+        "bao-as",
+        "openbao-v2",
+        "bao",
+        "kv",
+        "metadata",
+        "get",
+        "-format=json",
+        "secret/ardenone-cluster/seam/tailscale/api-key"
+      ],
+      "at": "2026-12-07T22:06:11.960159+00:00",
+      "exit": 2,
+      "error_class": "not_found"
+    },
+    {
+      "path": "secret/ardenone-cluster/shared/forgejo-container-registry",
+      "command": [
+        "bao-as",
+        "openbao-v2",
+        "bao",
+        "kv",
+        "metadata",
+        "get",
+        "-format=json",
+        "secret/ardenone-cluster/shared/forgejo-container-registry"
+      ],
+      "at": "2026-12-07T22:06:11.992764+00:00",
+      "exit": 0,
+      "metadata": {
+        "current_version": 1606,
+        "oldest_version": 1587,
+        "created_time": "2026-08-28T15:12:47.969603066Z",
+        "updated_time": "2026-11-12T04:08:27.906271896Z",
+        "delete_version_after": "0s",
+        "version_metadata_entries_count": 20
+      }
+    }
+  ],
+  "http-readonly-checks": [
+    {
+      "url": "http://seam-rs-manager.tail1b1987.ts.net:8080/_seam/healthz",
+      "at": "2026-12-07T22:04:00.958319+00:00",
+      "method": "GET",
+      "credential_sent": false,
+      "error_class": "URLError"
+    },
+    {
+      "url": "http://seam-rs-manager.tail1b1987.ts.net:8080/_seam/readyz",
+      "at": "2026-12-07T22:04:00.958826+00:00",
+      "method": "GET",
+      "credential_sent": false,
+      "error_class": "URLError"
+    },
+    {
+      "url": "http://seam-rs-manager.tail1b1987.ts.net:8080/_seam/whoami",
+      "at": "2026-12-07T22:04:00.959323+00:00",
+      "method": "GET",
+      "credential_sent": false,
+      "error_class": "URLError",
+      "interpretation": "Misdirected URL; registered identity endpoint is /whoami. This request failed before HTTP and did not test identity behavior."
+    },
+    {
+      "url": "http://seam-rs-manager.tail1b1987.ts.net:8080/subq/v1/models",
+      "at": "2026-12-07T22:04:00.959937+00:00",
+      "method": "GET",
+      "credential_sent": false,
+      "error_class": "URLError"
+    },
+    {
+      "url": "http://seam-rs-manager.tail1b1987.ts.net:8080/unifi/v1/info",
+      "at": "2026-12-07T22:04:00.983117+00:00",
+      "method": "GET",
+      "credential_sent": false,
+      "error_class": "URLError"
+    },
+    {
+      "url": "http://seam-rs-manager.tail1b1987.ts.net:8080/argocd/api/v1/applications",
+      "at": "2026-12-07T22:04:00.983920+00:00",
+      "method": "GET",
+      "credential_sent": false,
+      "error_class": "URLError"
+    },
+    {
+      "url": "http://traefik-ardenone-cluster:8001/.well-known/openid-configuration",
+      "at": "2026-12-07T22:04:00.986680+00:00",
+      "method": "GET",
+      "credential_sent": false,
+      "http_status": 200,
+      "issuer": "https://kubernetes.default.svc.cluster.local",
+      "jwks_uri": "https://10.20.23.111:6443/openid/v1/jwks"
+    },
+    {
+      "url": "http://traefik-ardenone-cluster:8001/openid/v1/jwks",
+      "at": "2026-12-07T22:04:00.986870+00:00",
+      "method": "GET",
+      "credential_sent": false,
+      "http_status": 200,
+      "public_key_count": 1
+    }
+  ],
+  "dns": {
+    "seam-rs-manager.tail1b1987.ts.net": {
+      "error_class": "gaierror",
+      "errno": -2
+    },
+    "seam-rs-manager": {
+      "error_class": "gaierror",
+      "errno": -2
+    },
+    "seam-victoriametrics-query": {
+      "addresses": [
+        "100.99.106.84"
+      ]
+    },
+    "traefik-rs-manager": {
+      "addresses": [
+        "100.93.223.15"
+      ]
+    },
+    "openbao.ardenone.com": {
+      "addresses": [
+        "104.21.45.222",
+        "172.67.219.132",
+        "2606:4700:3037::6815:2dde",
+        "2606:4700:3037::ac43:db84"
+      ]
+    }
+  },
+  "monitoring-credential-status": {
+    "at": "2026-12-07T22:06:57.789807+00:00",
+    "command": [
+      "kubectl",
+      "--server=http://traefik-ardenone-cluster:8001",
+      "--request-timeout=8s",
+      "get",
+      "externalsecret",
+      "seam-victoriametrics-vmauth",
+      "-n",
+      "monitoring",
+      "-o",
+      "json"
+    ],
+    "exit": 0,
+    "name": "seam-victoriametrics-vmauth",
+    "uid": "79542edc-2c68-49c3-8a19-5f3d1dadf556",
+    "status": {
+      "binding": {
+        "name": "seam-victoriametrics-vmauth"
+      },
+      "conditions": [
+        {
+          "lastTransitionTime": "2026-11-27T04:47:12Z",
+          "message": "could not get secret data from provider",
+          "reason": "SecretSyncedError",
+          "status": "False",
+          "type": "Ready"
+        }
+      ],
+      "refreshTime": "2026-11-27T04:46:12Z",
+      "syncedResourceVersion": "1-3127aff124a74c60546e07925d755cb8b2518389b4acb98f7514ff5a"
+    },
+    "conditions": [
+      {
+        "lastTransitionTime": "2026-11-27T04:47:12Z",
+        "message": "could not get secret data from provider",
+        "reason": "SecretSyncedError",
+        "status": "False",
+        "type": "Ready"
+      }
+    ],
+    "store": {
+      "kind": "ClusterSecretStore",
+      "name": "c03-quarantined"
+    },
+    "refreshPolicy": "CreatedOnce",
+    "refreshInterval": "0s"
+  },
+  "sources": {
+    "seam": "48c0214fd8a0568635bcdd0f737fec10d7395132",
+    "declarative-config": "855e104b093d0a1b6eeb2896e18fafec8d94ceef"
+  },
+  "runtime": {
+    "source-seam": {
+      "at": "2026-12-07T22:02:38.483033+00:00",
+      "command": [
+        "kubectl",
+        "--server=http://traefik-rs-manager:8001",
+        "--request-timeout=12s",
+        "get",
+        "deployment,statefulset,service,endpoints,externalsecret,serviceaccount",
+        "-o",
+        "json",
+        "-n",
+        "seam"
+      ],
+      "exit": 0,
+      "workloads": [
+        {
+          "kind": "Deployment",
+          "name": "seam",
+          "ready": 1,
+          "replicas": 1,
+          "images": [
+            "ghcr.io/jedarden/seam:0.1.21@sha256:08a4edb569c7d8bba0b5c355ee5d1674a211fbfe051cd20d644c5f118b27b827"
+          ]
+        },
+        {
+          "kind": "Deployment",
+          "name": "seam-evaluator-credential-boundary-canary",
+          "ready": 1,
+          "replicas": 1,
+          "images": [
+            "curlimages/curl:8.22.0"
+          ]
+        },
+        {
+          "kind": "Deployment",
+          "name": "seam-retirement-evaluator-access-canary",
+          "ready": 1,
+          "replicas": 1,
+          "images": [
+            "curlimages/curl:8.22.0"
+          ]
+        },
+        {
+          "kind": "Deployment",
+          "name": "seam-vmagent",
+          "ready": 1,
+          "replicas": 1,
+          "images": [
+            "victoriametrics/vmagent:v1.150.0"
+          ]
+        }
+      ],
+      "externalsecrets": [
+        {
+          "name": "ghcr-jedarden-registry",
+          "store": {
+            "kind": "ClusterSecretStore",
+            "name": "openbao"
+          },
+          "data": [
+            {
+              "remoteRef": {
+                "conversionStrategy": "Default",
+                "decodingStrategy": "None",
+                "key": "rs-manager/iad-ci/github/webhook-secret",
+                "metadataPolicy": "None",
+                "property": "token"
+              },
+              "secretKey": "token"
+            }
+          ],
+          "conditions": [
+            {
+              "lastTransitionTime": "2026-11-23T04:49:15Z",
+              "message": "secret synced",
+              "reason": "SecretSynced",
+              "status": "True",
+              "type": "Ready"
+            }
+          ],
+          "refreshTime": "2026-12-07T21:16:18Z"
+        },
+        {
+          "name": "seam-provider-credentials",
+          "store": {
+            "kind": "ClusterSecretStore",
+            "name": "openbao"
+          },
+          "data": [
+            {
+              "remoteRef": {
+                "conversionStrategy": "Default",
+                "decodingStrategy": "None",
+                "key": "rs-manager/rs-manager/subq/api-key",
+                "metadataPolicy": "None",
+                "property": "api_key"
+              },
+              "secretKey": "SEAM_CRED_SUBQ_API_KEY"
+            }
+          ],
+          "conditions": [
+            {
+              "lastTransitionTime": "2026-11-23T04:48:35Z",
+              "message": "secret synced",
+              "reason": "SecretSynced",
+              "status": "True",
+              "type": "Ready"
+            }
+          ],
+          "refreshTime": "2026-12-07T21:15:55Z"
+        },
+        {
+          "name": "seam-vmagent-victoriametrics-write",
+          "store": {
+            "kind": "ClusterSecretStore",
+            "name": "openbao"
+          },
+          "data": [
+            {
+              "remoteRef": {
+                "conversionStrategy": "Default",
+                "decodingStrategy": "None",
+                "key": "rs-manager/monitoring/seam-vmagent",
+                "metadataPolicy": "None",
+                "property": "token"
+              },
+              "secretKey": "token"
+            }
+          ],
+          "conditions": [
+            {
+              "lastTransitionTime": "2026-11-24T07:15:11Z",
+              "message": "secret synced",
+              "reason": "SecretSynced",
+              "status": "True",
+              "type": "Ready"
+            }
+          ],
+          "refreshTime": "2026-12-07T21:15:10Z"
+        }
+      ]
+    },
+    "destination-stores": {
+      "at": "2026-12-07T22:02:38.483650+00:00",
+      "command": [
+        "kubectl",
+        "--server=http://traefik-ardenone-cluster:8001",
+        "--request-timeout=12s",
+        "get",
+        "clustersecretstore",
+        "-o",
+        "json"
+      ],
+      "exit": 0,
+      "items": [
+        {
+          "kind": "ClusterSecretStore",
+          "name": "openbao-v2",
+          "namespace": null,
+          "uid": "6f7ed2ca-03ef-4285-b106-f1a694b9a91e",
+          "generation": 1,
+          "provider": {
+            "vault": {
+              "auth": {
+                "kubernetes": {
+                  "mountPath": "kubernetes",
+                  "role": "external-secrets-ardenone-cluster",
+                  "serviceAccountRef": {
+                    "audiences": [
+                      "openbao-v2"
+                    ],
+                    "name": "external-secrets-ardenone-cluster",
+                    "namespace": "external-secrets"
+                  }
+                }
+              },
+              "caProvider": {
+                "key": "ca.crt",
+                "name": "openbao-v2-internal-tls",
+                "namespace": "openbao-v2",
+                "type": "Secret"
+              },
+              "path": "secret",
+              "server": "https://openbao-v2-ardenone-cluster-active.openbao-v2.svc.cluster.local:8200",
+              "version": "v2"
+            }
+          },
+          "conditions": [
+            {
+              "lastTransitionTime": "2026-10-20T13:56:18Z",
+              "message": "store validated",
+              "reason": "Valid",
+              "status": "True",
+              "type": "Ready"
+            }
+          ]
+        }
+      ]
+    },
+    "source-live-configmaps": {
+      "at": "2026-12-07T22:04:32.993952+00:00",
+      "command": [
+        "kubectl",
+        "--server=http://traefik-rs-manager:8001",
+        "--request-timeout=12s",
+        "get",
+        "configmap",
+        "-n",
+        "seam",
+        "-o",
+        "json"
+      ],
+      "exit": 0,
+      "route_fragments": [
+        {
+          "configmap": "seam-routes-argocd-ro",
+          "files": [
+            {
+              "file": "argocd-read-only-proxy.yaml",
+              "sha256": "c31659e43957b26112a7d4dd084c10a26edad1d78e0ad73e380524453c5251c5",
+              "owner": "argocd-ro"
+            }
+          ]
+        },
+        {
+          "configmap": "seam-routes-k8s",
+          "files": [
+            {
+              "file": "k8s-api-proxy.yaml",
+              "sha256": "48ba9c5df3e0bd6c82d9bf0528da08456c9db2c8ca6c49c6174f86649e803f68",
+              "owner": "k8s"
+            }
+          ]
+        },
+        {
+          "configmap": "seam-routes-subq",
+          "files": [
+            {
+              "file": "subq-api.yaml",
+              "sha256": "aa97f9a7f48866bf88d4ac7e57900f2e0077fd0ea9738eab85a2f280b8d9f5ae",
+              "owner": "subq"
+            }
+          ]
+        },
+        {
+          "configmap": "seam-routes-unifi",
+          "files": [
+            {
+              "file": "1-unifi-network-proxy.yaml",
+              "sha256": "57e82df1600ef966b5372cf51580ca303a41bc4c2fc539f15a7e4ea5a74d1c23",
+              "owner": "unifi"
+            }
+          ]
+        }
+      ]
+    },
+    "destination-unifi": {
+      "at": "2026-12-07T22:02:39.245417+00:00",
+      "command": [
+        "kubectl",
+        "--server=http://traefik-ardenone-cluster:8001",
+        "--request-timeout=12s",
+        "get",
+        "deployment,statefulset,service,endpoints",
+        "-o",
+        "json",
+        "-n",
+        "unifi"
+      ],
+      "exit": 0,
+      "workloads": [
+        {
+          "kind": "Deployment",
+          "name": "unifi",
+          "ready": 1,
+          "replicas": 1
+        },
+        {
+          "kind": "StatefulSet",
+          "name": "mongodb",
+          "ready": 0,
+          "replicas": 0
+        },
+        {
+          "kind": "StatefulSet",
+          "name": "mongodb-recovered",
+          "ready": 1,
+          "replicas": 1
+        }
+      ]
+    },
+    "apps": {
+      "at": "2026-12-07T22:02:39.007717+00:00",
+      "command": [
+        "kubectl",
+        "--server=http://traefik-ardenone-manager:8001",
+        "--request-timeout=12s",
+        "get",
+        "applications.argoproj.io",
+        "-o",
+        "json",
+        "-n",
+        "argocd"
+      ],
+      "exit": 0,
+      "applications": [
+        {
+          "name": "external-secrets-apexalgo-iad",
+          "sync": "Synced",
+          "revision": "2.2.0",
+          "health": "Progressing"
+        },
+        {
+          "name": "external-secrets-ardenone-cluster",
+          "sync": "Synced",
+          "revision": "2.1.0",
+          "health": "Degraded"
+        },
+        {
+          "name": "external-secrets-ardenone-manager",
+          "sync": "OutOfSync",
+          "revision": "2.1.0",
+          "health": "Progressing"
+        },
+        {
+          "name": "external-secrets-ns-apexalgo-iad",
+          "sync": "Synced",
+          "revision": "78c21337ca04aa5fe055505ef4258c0a41413f6a",
+          "health": "Degraded"
+        },
+        {
+          "name": "external-secrets-ns-ardenone-cluster",
+          "sync": "Synced",
+          "revision": "855e104b093d0a1b6eeb2896e18fafec8d94ceef",
+          "health": "Healthy"
+        },
+        {
+          "name": "external-secrets-ns-ardenone-manager",
+          "sync": "Synced",
+          "revision": "78c21337ca04aa5fe055505ef4258c0a41413f6a",
+          "health": "Healthy"
+        },
+        {
+          "name": "monitoring-ns-apexalgo-iad",
+          "sync": "Synced",
+          "revision": "78c21337ca04aa5fe055505ef4258c0a41413f6a",
+          "health": "Degraded"
+        },
+        {
+          "name": "monitoring-ns-ardenone-cluster",
+          "sync": "Synced",
+          "revision": "855e104b093d0a1b6eeb2896e18fafec8d94ceef",
+          "health": "Degraded"
+        },
+        {
+          "name": "monitoring-ns-ardenone-manager",
+          "sync": "Synced",
+          "revision": "78c21337ca04aa5fe055505ef4258c0a41413f6a",
+          "health": "Healthy"
+        },
+        {
+          "name": "openbao-ardenone-manager",
+          "sync": "Synced",
+          "revision": "0.29.4",
+          "health": "Healthy"
+        },
+        {
+          "name": "openbao-ns-ardenone-cluster",
+          "sync": "Synced",
+          "revision": "855e104b093d0a1b6eeb2896e18fafec8d94ceef",
+          "health": "Healthy"
+        },
+        {
+          "name": "openbao-ns-ardenone-manager",
+          "sync": "Synced",
+          "revision": "78c21337ca04aa5fe055505ef4258c0a41413f6a",
+          "health": "Healthy"
+        },
+        {
+          "name": "openbao-recovery-ns-ardenone-cluster",
+          "sync": "Synced",
+          "revision": "855e104b093d0a1b6eeb2896e18fafec8d94ceef",
+          "health": "Healthy"
+        },
+        {
+          "name": "openbao-recovery-ns-ardenone-manager",
+          "sync": "Synced",
+          "revision": "78c21337ca04aa5fe055505ef4258c0a41413f6a",
+          "health": "Healthy"
+        },
+        {
+          "name": "openbao-v2-ardenone-cluster",
+          "sync": "Synced",
+          "revision": "0.29.4",
+          "health": "Healthy"
+        },
+        {
+          "name": "openbao-v2-ns-ardenone-cluster",
+          "sync": "Synced",
+          "revision": "855e104b093d0a1b6eeb2896e18fafec8d94ceef",
+          "health": "Healthy"
+        },
+        {
+          "name": "pinniped-concierge-ns-apexalgo-iad",
+          "sync": "Synced",
+          "revision": "78c21337ca04aa5fe055505ef4258c0a41413f6a",
+          "health": "Healthy"
+        },
+        {
+          "name": "pinniped-concierge-ns-ardenone-cluster",
+          "sync": "Synced",
+          "revision": "855e104b093d0a1b6eeb2896e18fafec8d94ceef",
+          "health": "Healthy"
+        },
+        {
+          "name": "pinniped-concierge-ns-ardenone-manager",
+          "sync": "Synced",
+          "revision": "78c21337ca04aa5fe055505ef4258c0a41413f6a",
+          "health": "Healthy"
+        },
+        {
+          "name": "pinniped-supervisor-ns-ardenone-cluster",
+          "sync": "Synced",
+          "revision": "855e104b093d0a1b6eeb2896e18fafec8d94ceef",
+          "health": "Healthy"
+        },
+        {
+          "name": "seam-victoriametrics",
+          "sync": "Synced",
+          "revision": "0.46.0",
+          "health": "Healthy"
+        },
+        {
+          "name": "seam-victoriametrics-query",
+          "sync": "Synced",
+          "revision": "0.41.0",
+          "health": "Healthy"
+        },
+        {
+          "name": "tailscale-apexalgo-iad",
+          "sync": "Synced",
+          "revision": null,
+          "health": "Healthy"
+        },
+        {
+          "name": "tailscale-ardenone-cluster",
+          "sync": "Synced",
+          "revision": null,
+          "health": "Healthy"
+        },
+        {
+          "name": "tailscale-ardenone-manager",
+          "sync": "Synced",
+          "revision": null,
+          "health": "Healthy"
+        },
+        {
+          "name": "tailscale-ns-apexalgo-iad",
+          "sync": "Synced",
+          "revision": "78c21337ca04aa5fe055505ef4258c0a41413f6a",
+          "health": "Healthy"
+        },
+        {
+          "name": "tailscale-ns-ardenone-cluster",
+          "sync": "Synced",
+          "revision": "855e104b093d0a1b6eeb2896e18fafec8d94ceef",
+          "health": "Healthy"
+        },
+        {
+          "name": "tailscale-ns-ardenone-manager",
+          "sync": "Synced",
+          "revision": "78c21337ca04aa5fe055505ef4258c0a41413f6a",
+          "health": "Healthy"
+        },
+        {
+          "name": "unifi-ns-ardenone-cluster",
+          "sync": "Synced",
+          "revision": "855e104b093d0a1b6eeb2896e18fafec8d94ceef",
+          "health": "Healthy"
+        }
+      ],
+      "filter": "names containing seam/unifi/openbao/external-secrets/pinniped/monitoring/tailscale in full central Application list"
+    }
+  },
+  "candidate_lint": {
+    "command": [
+      "go",
+      "run",
+      "./cmd/seam",
+      "lint",
+      "--fragments-dir",
+      "/home/coding/scratch/seam-destination-20261207/candidate-fragments",
+      "--schema-path",
+      "/home/coding/SEAM/spec/route-fragment-schema.json",
+      "--upstream-allowlist",
+      "/home/coding/scratch/seam-destination-20261207/candidate-allowlist.yml",
+      "--json"
+    ],
+    "exit": 0,
+    "contract": "ESO-only recommended candidate; no gateway vault route",
+    "at": "2026-12-07T22:24:55.905671+00:00",
+    "report": {
+      "files": 4,
+      "errors": [],
+      "warnings": [
+        {
+          "severity": "warning",
+          "code": "transport.plaintext",
+          "file": "/home/coding/scratch/seam-destination-20261207/candidate-fragments/k8s/k8s-api-proxy.yaml",
+          "message": "x-upstream-map[\"ardenone-cluster\"].plaintext: acknowledged requires human review"
+        },
+        {
+          "severity": "warning",
+          "code": "transport.plaintext",
+          "file": "/home/coding/scratch/seam-destination-20261207/candidate-fragments/k8s/k8s-api-proxy.yaml",
+          "message": "x-upstream-map[\"ardenone-manager\"].plaintext: acknowledged requires human review"
+        }
+      ]
+    }
+  },
+  "correct-whoami-check": {
+    "url": "http://seam-rs-manager.tail1b1987.ts.net:8080/whoami",
+    "method": "GET",
+    "credential_sent": false,
+    "at": "2026-12-07T22:18:11.171236+00:00",
+    "error_class": "URLError",
+    "interpretation": "Correct registered identity endpoint; name resolution failure is not an identity-response verdict"
+  },
+  "upstream_get_checks": [
+    {
+      "name": "argocd-readonly",
+      "url": "https://argocd-ro-ardenone-manager-ts.ardenone.com:8444/api/v1/applications",
+      "method": "GET",
+      "credential_sent": false,
+      "redirects_followed": false,
+      "at": "2026-12-07T22:19:59.742856+00:00",
+      "http_status": 200,
+      "body_bytes": 200000
+    },
+    {
+      "name": "unifi-info",
+      "url": "https://unifi.ardenone.com/proxy/network/integration/v1/info",
+      "method": "GET",
+      "credential_sent": false,
+      "redirects_followed": false,
+      "at": "2026-12-07T22:19:59.745310+00:00",
+      "http_status": 403
+    },
+    {
+      "name": "subq-models",
+      "url": "https://api.subq.ai/v1/models",
+      "method": "GET",
+      "credential_sent": false,
+      "redirects_followed": false,
+      "at": "2026-12-07T22:19:59.745738+00:00",
+      "http_status": 200,
+      "body_bytes": 761
+    },
+    {
+      "name": "ardenone-manager-observer",
+      "url": "http://traefik-ardenone-manager:8001/api/v1/namespaces",
+      "method": "GET",
+      "credential_sent": false,
+      "redirects_followed": false,
+      "at": "2026-12-07T22:19:59.746023+00:00",
+      "http_status": 200,
+      "body_bytes": 15936
+    },
+    {
+      "name": "ardenone-cluster-observer",
+      "url": "http://traefik-ardenone-cluster:8001/api/v1/namespaces",
+      "method": "GET",
+      "credential_sent": false,
+      "redirects_followed": false,
+      "at": "2026-12-07T22:19:59.746343+00:00",
+      "http_status": 200,
+      "body_bytes": 98673
+    }
+  ],
+  "recommended_candidate_contract": {
+    "state": "REVIEW_ONLY_NOT_ADMITTED",
+    "replicas": 0,
+    "routes_active": false,
+    "target_directory": "declarative-config/k8s/ardenone-cluster/seam/",
+    "app": "seam-ns-ardenone-cluster",
+    "delivery_contract": "ESO env Subq + ESO file UniFi + credential-free existing observer and ArgoCD proxies; no direct app Bao login",
+    "startup_proof": [
+      "SEAM_OPENBAO_ADDR and OPENBAO_ADDR absent",
+      "SEAM_OPENBAO_SA_TOKEN_PATH=/var/run/secrets/openbao/token remains unmounted",
+      "server.go:1818 returns false under this exact configuration",
+      "standard audience K8s token separately mounted only for lease coordination"
+    ],
+    "blockers": [
+      "Fresh external Subq/UniFi scoped issuers and safe authenticated Subq oracle missing",
+      "Caller-preserving WhoIs/Grant and ACL acceptance unresolved",
+      "Writer fence and functional/custody acceptance unproven",
+      "Pinned image ESO-only config still needs actual functional rehearsal before activation"
+    ],
+    "holds_preserved": [
+      "Q1-Q7",
+      "commitgraph Nov30 rev5 recovery hold/expired contract",
+      "provider/trading",
+      "ACL",
+      "retirement",
+      "C03/quarantine"
+    ],
+    "image_channel": "Verified anonymous exact-digest GHCR, local independent OCI blob custody receipt"
+  },
+  "anonymous_image_channel": {
+    "command": "docker --config <task-isolated-empty-auth-directory> manifest inspect ghcr.io/jedarden/seam@sha256:08a4edb569c7d8bba0b5c355ee5d1674a211fbfe051cd20d644c5f118b27b827",
+    "at": "2026-12-07T22:27:34.526906+00:00",
+    "exit": 0,
+    "credentials": "isolated empty DOCKER_CONFIG; no source or existing registry authentication",
+    "mediaType": "application/vnd.docker.distribution.manifest.v2+json",
+    "config_digest": "sha256:070e7242474d098659001a5fff954328c98a6a511ec7bb4beaf29ea6b44ebe2c",
+    "layer_count": 1
+  },
+  "pinned_binary_candidate_lint": {
+    "exit": 0,
+    "command": "<verified pinned-seam-0.1.21> lint --fragments-dir <task-candidate-fragments> --schema-path /home/coding/SEAM/spec/route-fragment-schema.json --upstream-allowlist <candidate-allowlist> --json",
+    "report": {
+      "files": 4,
+      "errors": [],
+      "warnings": [
+        {
+          "severity": "warning",
+          "code": "transport.plaintext",
+          "file": "/home/coding/scratch/seam-destination-20261207/candidate-fragments/k8s/k8s-api-proxy.yaml",
+          "message": "x-upstream-map[\"ardenone-cluster\"].plaintext: acknowledged requires human review"
+        },
+        {
+          "severity": "warning",
+          "code": "transport.plaintext",
+          "file": "/home/coding/scratch/seam-destination-20261207/candidate-fragments/k8s/k8s-api-proxy.yaml",
+          "message": "x-upstream-map[\"ardenone-manager\"].plaintext: acknowledged requires human review"
+        }
+      ]
+    }
+  },
+  "shared_checkout_full_gate": {
+    "command": "scripts/definition-of-done.sh --all",
+    "cwd": "/home/coding/SEAM",
+    "host": "codinghome",
+    "exit": 1,
+    "finished_at": "2026-12-07T22:28:32.709084+00:00",
+    "scope": "complete repository script on current shared checkout; not deployment acceptance"
+  },
+  "candidate_static_validation": {
+    "state": "passed",
+    "manifest_files": 13,
+    "resources": 16,
+    "checks": [
+      "YAML parsed",
+      "replicas zero",
+      "no Secret/Job/CronJob/PVC/Ingress",
+      "no latest image",
+      "no destination provider write operations",
+      "ESO-only sources: no app vault references",
+      "no Bao address or projected Bao token",
+      "separate standard Kubernetes lease token retained",
+      "no registry credential needed for verified public digest"
+    ],
+    "limitation": "Static review-only validation; no deployment/custody acceptance"
+  },
+  "metadata_records_are_not_provider_or_recovery_custody": true,
+  "image_custody_receipt": "IMAGE-CUSTODY-RECEIPT.json",
+  "tracked_source_full_gate": {
+    "command": "scripts/definition-of-done.sh --all",
+    "cwd": "/home/coding/scratch/seam-destination-20261207/verify-tracked",
+    "host": "codinghome",
+    "source": "tracked HEAD archive plus only docs/spot-exit/destination-20261207 overlay",
+    "base": "48c0214fd8a0568635bcdd0f737fec10d7395132",
+    "exit": 0,
+    "finished_at": "2026-12-07T22:35:49.968319+00:00",
+    "scope": "complete repository script on prospective tracked delivery; no ignored corpus or unrelated shared edits"
+  },
+  "final_document_validation_scope": "Final receipt/document-only updates validated with targeted pointerguard, JSON/link checks and secret scan; full source code gate uses recorded base"
+}

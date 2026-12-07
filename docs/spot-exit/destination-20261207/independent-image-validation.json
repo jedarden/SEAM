@@ -1,0 +1,55 @@
+{
+  "checked_at": "2026-12-07T22:31:35.994933+00:00",
+  "network_used": false,
+  "blobs": [
+    {
+      "digest": "sha256:070e7242474d098659001a5fff954328c98a6a511ec7bb4beaf29ea6b44ebe2c",
+      "bytes": 633,
+      "filename_digest_matches": true
+    },
+    {
+      "digest": "sha256:08a4edb569c7d8bba0b5c355ee5d1674a211fbfe051cd20d644c5f118b27b827",
+      "bytes": 428,
+      "filename_digest_matches": true
+    },
+    {
+      "digest": "sha256:7bfb00d897a8deb7ed95854f6ada29166a044b7033e181d397349fc4b4091370",
+      "bytes": 14454411,
+      "filename_digest_matches": true
+    }
+  ],
+  "errors": [],
+  "immutable_root_referenced": true,
+  "platform": {
+    "os": "linux",
+    "architecture": "amd64"
+  },
+  "descriptor_count": 3,
+  "layers": [
+    {
+      "digest": "sha256:7bfb00d897a8deb7ed95854f6ada29166a044b7033e181d397349fc4b4091370",
+      "uncompressed_digest": "sha256:bdec2e5e6d1bf9d109ea6f6e0b3d05f04718705cc9bb9c791783d8bcf93b2f93",
+      "diff_id_matches": true,
+      "binary": {
+        "member": "seam",
+        "bytes": 38121634,
+        "tar_header_size_matches": true,
+        "digest": "sha256:6f2b4d55eaa67a7775d2f19a58ec0399bdf3c2b866950d07a583f28c9e6c6a96",
+        "matches_local_extracted": true,
+        "matches_receipt": true
+      }
+    }
+  ],
+  "receipt_sizes_match": true,
+  "total_blob_bytes": 14455472,
+  "receipt_total_matches": true,
+  "pass": true,
+  "document_validation": {
+    "resource_file_count": 13,
+    "resource_object_count": 16,
+    "candidate_files_match_inventory": true,
+    "all_candidate_sha256_match": true,
+    "tracked_receipt_matches_scratch": true,
+    "scope": "Review-only ESO env/file+pass-through candidate; no direct app Bao role, old observer token, pullSecret, deployment activation or live service acceptance inferred"
+  }
+}

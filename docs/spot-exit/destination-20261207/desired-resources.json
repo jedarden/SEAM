@@ -1,0 +1,724 @@
+{
+  "state": "REVIEW_ONLY_NOT_ADMITTED",
+  "replicas": 0,
+  "resource_files": [
+    {
+      "candidate_file": "namespace.yml",
+      "target": "declarative-config/k8s/ardenone-cluster/seam/namespace.yml",
+      "sha256": "4a2226f017db77e4121a0a250e4bbca3f6aabe8379605d279ce13ebd93760021",
+      "resources": [
+        {
+          "apiVersion": "v1",
+          "kind": "Namespace",
+          "metadata": {
+            "name": "seam"
+          }
+        }
+      ]
+    },
+    {
+      "candidate_file": "seam-allowlist-configmap.yml",
+      "target": "declarative-config/k8s/ardenone-cluster/seam/seam-allowlist-configmap.yml",
+      "sha256": "19c1f30670912278bf031c5839dc49408216d6f0e6d32dc8fd82dcfaa1400a6b",
+      "resources": [
+        {
+          "apiVersion": "v1",
+          "kind": "ConfigMap",
+          "metadata": {
+            "name": "seam-upstream-allowlist",
+            "namespace": "seam",
+            "labels": {
+              "app.kubernetes.io/name": "seam",
+              "app.kubernetes.io/component": "gateway"
+            }
+          },
+          "data": {
+            "allowlist.yaml": "upstream_hosts:\n- argocd-ro-ardenone-manager-ts.ardenone.com:8444\n- unifi.ardenone.com\n- api.subq.ai\n- traefik-ardenone-cluster:8001\n- traefik-ardenone-manager:8001\nvault_paths:\n- ardenone-cluster/seam/routes/\n"
+          }
+        }
+      ]
+    },
+    {
+      "candidate_file": "seam-deployment.yml",
+      "target": "declarative-config/k8s/ardenone-cluster/seam/seam-deployment.yml",
+      "sha256": "65e70189824b71abff4b14001dfb81da807be4d58027ef7591366af81ae25772",
+      "resources": [
+        {
+          "apiVersion": "apps/v1",
+          "kind": "Deployment",
+          "metadata": {
+            "name": "seam",
+            "namespace": "seam",
+            "annotations": {
+              "configmap.reloader.stakater.com/reload": "seam-fragment-schema,seam-routes-argocd-ro,seam-routes-unifi,seam-routes-k8s,seam-routes-subq,seam-upstream-ca,seam-upstream-allowlist",
+              "secret.reloader.stakater.com/reload": "seam-provider-credentials",
+              "spot-exit.ardenone.com/activation": "HELD: fresh credentials, identity, ACL, writer fence, source-owner coordination and functional acceptance required"
+            },
+            "labels": {
+              "app.kubernetes.io/name": "seam",
+              "app.kubernetes.io/component": "gateway",
+              "app.kubernetes.io/managed-by": "argocd"
+            }
+          },
+          "spec": {
+            "replicas": 0,
+            "strategy": {
+              "type": "RollingUpdate",
+              "rollingUpdate": {
+                "maxSurge": 0,
+                "maxUnavailable": 1
+              }
+            },
+            "selector": {
+              "matchLabels": {
+                "app.kubernetes.io/name": "seam",
+                "app.kubernetes.io/component": "gateway"
+              }
+            },
+            "template": {
+              "metadata": {
+                "labels": {
+                  "app.kubernetes.io/name": "seam",
+                  "app.kubernetes.io/component": "gateway",
+                  "app.kubernetes.io/managed-by": "argocd"
+                }
+              },
+              "spec": {
+                "serviceAccountName": "seam",
+                "terminationGracePeriodSeconds": 30,
+                "securityContext": {
+                  "runAsNonRoot": true,
+                  "runAsUser": 1000,
+                  "fsGroup": 1000,
+                  "seccompProfile": {
+                    "type": "RuntimeDefault"
+                  }
+                },
+                "containers": [
+                  {
+                    "name": "seam",
+                    "image": "ghcr.io/jedarden/seam:0.1.21@sha256:08a4edb569c7d8bba0b5c355ee5d1674a211fbfe051cd20d644c5f118b27b827",
+                    "imagePullPolicy": "IfNotPresent",
+                    "ports": [
+                      {
+                        "name": "caller",
+                        "containerPort": 8080,
+                        "protocol": "TCP"
+                      },
+                      {
+                        "name": "operator",
+                        "containerPort": 8081,
+                        "protocol": "TCP"
+                      }
+                    ],
+                    "env": [
+                      {
+                        "name": "SEAM_CALLER_PORT",
+                        "value": "8080"
+                      },
+                      {
+                        "name": "SEAM_OPERATOR_PORT",
+                        "value": "8081"
+                      },
+                      {
+                        "name": "SEAM_BASE_URL",
+                        "value": "http://seam-ardenone-cluster.tail1b1987.ts.net:8080"
+                      },
+                      {
+                        "name": "SEAM_SPEC_DIR",
+                        "value": "/spec"
+                      },
+                      {
+                        "name": "SEAM_FRAGMENT_MODE",
+                        "value": "true"
+                      },
+                      {
+                        "name": "SEAM_FRAGMENTS_DIR",
+                        "value": "/spec/fragments.d"
+                      },
+                      {
+                        "name": "SEAM_SCHEMA_PATH",
+                        "value": "/spec/fragment-schema.json"
+                      },
+                      {
+                        "name": "SEAM_UPSTREAM_CA_DIR",
+                        "value": "/etc/gateway/upstream-ca"
+                      },
+                      {
+                        "name": "SEAM_MAX_REPLAYABLE_REQUEST_BYTES",
+                        "value": "1048576"
+                      },
+                      {
+                        "name": "SEAM_MAX_BUFFERED_RESPONSE_BYTES",
+                        "value": "1048576"
+                      },
+                      {
+                        "name": "SEAM_OPENBAO_SA_TOKEN_PATH",
+                        "value": "/var/run/secrets/openbao/token"
+                      }
+                    ],
+                    "envFrom": [
+                      {
+                        "secretRef": {
+                          "name": "seam-provider-credentials"
+                        }
+                      }
+                    ],
+                    "volumeMounts": [
+                      {
+                        "name": "spec",
+                        "mountPath": "/spec",
+                        "readOnly": true
+                      },
+                      {
+                        "name": "routes-argocd-ro",
+                        "mountPath": "/spec/fragments.d/argocd-ro",
+                        "readOnly": true
+                      },
+                      {
+                        "name": "routes-unifi",
+                        "mountPath": "/spec/fragments.d/unifi",
+                        "readOnly": true
+                      },
+                      {
+                        "name": "routes-k8s",
+                        "mountPath": "/spec/fragments.d/k8s",
+                        "readOnly": true
+                      },
+                      {
+                        "name": "routes-subq",
+                        "mountPath": "/spec/fragments.d/subq",
+                        "readOnly": true
+                      },
+                      {
+                        "name": "upstream-ca",
+                        "mountPath": "/etc/gateway/upstream-ca",
+                        "readOnly": true
+                      },
+                      {
+                        "name": "provider-file-credentials",
+                        "mountPath": "/var/run/seam/credentials",
+                        "readOnly": true
+                      },
+                      {
+                        "name": "allowlist",
+                        "mountPath": "/etc/gateway/allowlist.yaml",
+                        "subPath": "allowlist.yaml",
+                        "readOnly": true
+                      },
+                      {
+                        "name": "kube-api-access",
+                        "mountPath": "/var/run/secrets/kubernetes.io/serviceaccount",
+                        "readOnly": true
+                      }
+                    ],
+                    "livenessProbe": {
+                      "httpGet": {
+                        "path": "/_seam/healthz",
+                        "port": 8080
+                      },
+                      "initialDelaySeconds": 10,
+                      "periodSeconds": 30,
+                      "timeoutSeconds": 5,
+                      "failureThreshold": 3
+                    },
+                    "readinessProbe": {
+                      "httpGet": {
+                        "path": "/_seam/readyz",
+                        "port": 8080
+                      },
+                      "initialDelaySeconds": 5,
+                      "periodSeconds": 10,
+                      "timeoutSeconds": 5,
+                      "failureThreshold": 3
+                    },
+                    "resources": {
+                      "requests": {
+                        "cpu": "100m",
+                        "memory": "256Mi"
+                      },
+                      "limits": {
+                        "cpu": "500m",
+                        "memory": "512Mi"
+                      }
+                    },
+                    "securityContext": {
+                      "allowPrivilegeEscalation": false,
+                      "readOnlyRootFilesystem": true,
+                      "capabilities": {
+                        "drop": [
+                          "ALL"
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "volumes": [
+                  {
+                    "name": "spec",
+                    "configMap": {
+                      "name": "seam-fragment-schema"
+                    }
+                  },
+                  {
+                    "name": "routes-argocd-ro",
+                    "configMap": {
+                      "name": "seam-routes-argocd-ro"
+                    }
+                  },
+                  {
+                    "name": "routes-unifi",
+                    "configMap": {
+                      "name": "seam-routes-unifi"
+                    }
+                  },
+                  {
+                    "name": "routes-k8s",
+                    "configMap": {
+                      "name": "seam-routes-k8s"
+                    }
+                  },
+                  {
+                    "name": "routes-subq",
+                    "configMap": {
+                      "name": "seam-routes-subq"
+                    }
+                  },
+                  {
+                    "name": "upstream-ca",
+                    "configMap": {
+                      "name": "seam-upstream-ca"
+                    }
+                  },
+                  {
+                    "name": "provider-file-credentials",
+                    "secret": {
+                      "secretName": "seam-provider-file-credentials",
+                      "optional": false
+                    }
+                  },
+                  {
+                    "name": "allowlist",
+                    "configMap": {
+                      "name": "seam-upstream-allowlist"
+                    }
+                  },
+                  {
+                    "name": "kube-api-access",
+                    "projected": {
+                      "sources": [
+                        {
+                          "serviceAccountToken": {
+                            "expirationSeconds": 3600,
+                            "path": "token"
+                          }
+                        },
+                        {
+                          "configMap": {
+                            "name": "kube-root-ca.crt",
+                            "items": [
+                              {
+                                "key": "ca.crt",
+                                "path": "ca.crt"
+                              }
+                            ]
+                          }
+                        },
+                        {
+                          "downwardAPI": {
+                            "items": [
+                              {
+                                "path": "namespace",
+                                "fieldRef": {
+                                  "fieldPath": "metadata.namespace"
+                                }
+                              }
+                            ]
+                          }
+                        }
+                      ]
+                    }
+                  }
+                ],
+                "automountServiceAccountToken": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "candidate_file": "seam-fragment-schema-configmap.yml",
+      "target": "declarative-config/k8s/ardenone-cluster/seam/seam-fragment-schema-configmap.yml",
+      "sha256": "f803ef88487056867cf634c1334cc3b4cea933bc3cbc6e87dd119543918dd5a8",
+      "resources": [
+        {
+          "apiVersion": "v1",
+          "kind": "ConfigMap",
+          "metadata": {
+            "name": "seam-fragment-schema",
+            "namespace": "seam",
+            "labels": {
+              "app.kubernetes.io/name": "seam",
+              "app.kubernetes.io/component": "gateway"
+            }
+          },
+          "data": {
+            "fragment-schema.json": {
+              "content_from": "SEAM@48c0214fd8a0568635bcdd0f737fec10d7395132:spec/route-fragment-schema.json",
+              "sha256": "56ee7ab99206b5f6279d1438d14dbaa7dec65c7053a48b2cdc8aae92d4c5945c",
+              "interpretation": "plan reference; render full maintained schema for a real manifest"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "candidate_file": "seam-provider-credentials-externalsecret.yml",
+      "target": "declarative-config/k8s/ardenone-cluster/seam/seam-provider-credentials-externalsecret.yml",
+      "sha256": "3ca76be7f91757c8e8a1f184166da148631d86ad764d274e11dd179b348a7c81",
+      "resources": [
+        {
+          "apiVersion": "external-secrets.io/v1",
+          "kind": "ExternalSecret",
+          "metadata": {
+            "name": "seam-provider-credentials",
+            "namespace": "seam",
+            "annotations": {
+              "reloader.stakater.com/auto": "true"
+            }
+          },
+          "spec": {
+            "refreshInterval": "1h",
+            "secretStoreRef": {
+              "name": "openbao-v2",
+              "kind": "ClusterSecretStore"
+            },
+            "target": {
+              "name": "seam-provider-credentials",
+              "creationPolicy": "Owner",
+              "deletionPolicy": "Retain"
+            },
+            "data": [
+              {
+                "secretKey": "SEAM_CRED_SUBQ_API_KEY",
+                "remoteRef": {
+                  "key": "ardenone-cluster/seam/providers/subq/api-key",
+                  "property": "api_key",
+                  "conversionStrategy": "Default",
+                  "decodingStrategy": "None",
+                  "metadataPolicy": "None"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "candidate_file": "seam-route-file-credentials-externalsecret.yml",
+      "target": "declarative-config/k8s/ardenone-cluster/seam/seam-route-file-credentials-externalsecret.yml",
+      "sha256": "a0d6500cfd0fd989d41a8eff3fa2c437356bfc6ebe500970a8fc02929f00b9ea",
+      "resources": [
+        {
+          "apiVersion": "external-secrets.io/v1",
+          "kind": "ExternalSecret",
+          "metadata": {
+            "name": "seam-provider-file-credentials",
+            "namespace": "seam"
+          },
+          "spec": {
+            "refreshInterval": "1h",
+            "secretStoreRef": {
+              "name": "openbao-v2",
+              "kind": "ClusterSecretStore"
+            },
+            "target": {
+              "name": "seam-provider-file-credentials",
+              "creationPolicy": "Owner",
+              "deletionPolicy": "Retain"
+            },
+            "data": [
+              {
+                "secretKey": "SEAM_CRED_UNIFI_API_KEY",
+                "remoteRef": {
+                  "key": "ardenone-cluster/seam/routes/unifi/api-key",
+                  "property": "api_key",
+                  "conversionStrategy": "Default",
+                  "decodingStrategy": "None",
+                  "metadataPolicy": "None"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "candidate_file": "seam-routes-argocd-ro-configmap.yml",
+      "target": "declarative-config/k8s/ardenone-cluster/seam/seam-routes-argocd-ro-configmap.yml",
+      "sha256": "1ec734a014651c252f7c41d8c6a716d8252accbd54326d2272c2a39fd03bcb51",
+      "resources": [
+        {
+          "apiVersion": "v1",
+          "kind": "ConfigMap",
+          "metadata": {
+            "name": "seam-routes-argocd-ro",
+            "namespace": "seam",
+            "labels": {
+              "app.kubernetes.io/name": "seam",
+              "app.kubernetes.io/component": "gateway"
+            }
+          },
+          "data": {
+            "argocd-read-only-proxy.yaml": "{\n  \"x-seam-schema\": \"v1\",\n  \"x-seam-owner\": \"argocd-ro\",\n  \"x-api-version\": \"v1\",\n  \"x-upstream\": \"https://argocd-ro-ardenone-manager-ts.ardenone.com:8444\",\n  \"x-upstream-strip-prefix\": \"/argocd\",\n  \"x-required-scope\": \"argocd:read\",\n  \"openapi\": \"3.1.0\",\n  \"info\": {\n    \"title\": \"ArgoCD Read-Only Proxy\",\n    \"version\": \"1.0.0\",\n    \"description\": \"Read-only proxy to ArgoCD API for querying applications, projects, and clusters\"\n  },\n  \"paths\": {\n    \"/argocd/api/v1/applications\": {\n      \"get\": {\n        \"summary\": \"List all applications\",\n        \"operationId\": \"listApplications\",\n        \"responses\": {\n          \"200\": {\n            \"description\": \"Successfully retrieved applications list\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"type\": \"array\",\n                  \"items\": {\n                    \"type\": \"object\"\n                  }\n                }\n              }\n            }\n          }\n        },\n        \"security\": [\n          {\n            \"BearerAuth\": []\n          }\n        ]\n      }\n    },\n    \"/argocd/api/v1/applications/{name}\": {\n      \"get\": {\n        \"summary\": \"Get specific application details\",\n        \"operationId\": \"getApplication\",\n        \"parameters\": [\n          {\n            \"name\": \"name\",\n            \"in\": \"path\",\n            \"required\": true,\n            \"schema\": {\n              \"type\": \"string\"\n            }\n          }\n        ],\n        \"responses\": {\n          \"200\": {\n            \"description\": \"Successfully retrieved application\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"type\": \"object\"\n                }\n              }\n            }\n          },\n          \"404\": {\n            \"description\": \"Application not found\"\n          }\n        },\n        \"security\": [\n          {\n            \"BearerAuth\": []\n          }\n        ]\n      }\n    },\n    \"/argocd/api/v1/clusters\": {\n      \"get\": {\n        \"summary\": \"List all clusters\",\n        \"operationId\": \"listClusters\",\n        \"responses\": {\n          \"200\": {\n            \"description\": \"Successfully retrieved clusters list\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"type\": \"array\",\n                  \"items\": {\n                    \"type\": \"object\"\n                  }\n                }\n              }\n            }\n          }\n        },\n        \"security\": [\n          {\n            \"BearerAuth\": []\n          }\n        ]\n      }\n    }\n  },\n  \"components\": {\n    \"securitySchemes\": {\n      \"BearerAuth\": {\n        \"type\": \"http\",\n        \"scheme\": \"bearer\"\n      }\n    }\n  }\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "candidate_file": "seam-routes-k8s-configmap.yml",
+      "target": "declarative-config/k8s/ardenone-cluster/seam/seam-routes-k8s-configmap.yml",
+      "sha256": "b94d3630ca42752e8bafa11dc86de95f07daae59e33bbab59baf4f3f52412b18",
+      "resources": [
+        {
+          "apiVersion": "v1",
+          "kind": "ConfigMap",
+          "metadata": {
+            "name": "seam-routes-k8s",
+            "namespace": "seam",
+            "labels": {
+              "app.kubernetes.io/name": "seam",
+              "app.kubernetes.io/component": "gateway"
+            }
+          },
+          "data": {
+            "k8s-api-proxy.yaml": "{\n  \"x-seam-schema\": \"v1\",\n  \"x-seam-owner\": \"k8s\",\n  \"x-api-version\": \"v1\",\n  \"x-instance-param\": \"cluster\",\n  \"x-upstream-map\": {\n    \"ardenone-cluster\": {\n      \"url\": \"http://traefik-ardenone-cluster:8001\",\n      \"plaintext\": \"acknowledged\",\n      \"requiredScope\": \"k8s-ro:get\"\n    },\n    \"ardenone-manager\": {\n      \"url\": \"http://traefik-ardenone-manager:8001\",\n      \"plaintext\": \"acknowledged\",\n      \"requiredScope\": \"k8s-ro:get\"\n    }\n  },\n  \"x-required-scope\": \"k8s-ro:get\",\n  \"x-fanout-scope\": \"k8s-ro:fanout\",\n  \"openapi\": \"3.1.0\",\n  \"info\": {\n    \"title\": \"Kubernetes API Multi-Cluster Proxy\",\n    \"version\": \"1.0.0\",\n    \"description\": \"Multi-instance Kubernetes API proxy with per-instance credential injection.\\n\\nThis fragment routes to ten Kubernetes clusters via x-upstream-map:\\n- Nine observer endpoints (read-only, long-lived SA tokens)\\n- One rs-manager admin endpoint (in-cluster Service DNS, ~3-day OIDC token)\\n\\nPath parameter {cluster} selects the target instance. Reserved names:\\n- _all: Fan-out to all ten instances and merge responses\\n- _default: Routes to rs-manager-admin (primary admin endpoint)\\n\\nObserver endpoints use http:// over Tailscale VPN with plaintext acknowledgement.\\nThe rs-manager admin endpoint uses in-cluster https:// with Service DNS.\\n\\nPer-instance credentials:\\n- Observer clusters: long-lived SA tokens (1h probe interval)\\n- rs-manager-admin: ~3-day OIDC token (45m probe interval for tight cadence)\\n\\nAuthorization:\\n- Observer endpoints: k8s-ro:get (default)\\n- Admin endpoint: k8s-rw:get (distinct scope)\\n- Fan-out to _all: requires k8s-ro:fanout in addition to operation scope\"\n  },\n  \"paths\": {\n    \"/k8s/{cluster}/api/v1/namespaces/{namespace}/pods\": {\n      \"get\": {\n        \"summary\": \"List pods in namespace\",\n        \"operationId\": \"listPods\",\n        \"tags\": [\n          \"Pods\"\n        ],\n        \"parameters\": [\n          {\n            \"name\": \"cluster\",\n            \"in\": \"path\",\n            \"required\": true,\n            \"schema\": {\n              \"type\": \"string\"\n            },\n            \"description\": \"Target cluster instance. Use a specific cluster name or _all for fan-out. Examples: ardenone-cluster, rs-manager-admin, _all\"\n          },\n          {\n            \"name\": \"namespace\",\n            \"in\": \"path\",\n            \"required\": true,\n            \"schema\": {\n              \"type\": \"string\"\n            },\n            \"description\": \"Kubernetes namespace\"\n          }\n        ],\n        \"responses\": {\n          \"200\": {\n            \"description\": \"List of pods\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"type\": \"object\"\n                }\n              }\n            }\n          },\n          \"401\": {\n            \"description\": \"Unauthorized\"\n          },\n          \"403\": {\n            \"description\": \"Forbidden (insufficient scope)\"\n          },\n          \"502\": {\n            \"description\": \"Upstream cluster unavailable\"\n          }\n        },\n        \"security\": [\n          {\n            \"BearerAuth\": []\n          }\n        ]\n      }\n    },\n    \"/k8s/{cluster}/api/v1/namespaces\": {\n      \"get\": {\n        \"summary\": \"List all namespaces\",\n        \"operationId\": \"listNamespaces\",\n        \"tags\": [\n          \"Namespaces\"\n        ],\n        \"parameters\": [\n          {\n            \"name\": \"cluster\",\n            \"in\": \"path\",\n            \"required\": true,\n            \"schema\": {\n              \"type\": \"string\"\n            },\n            \"description\": \"Target cluster instance. Use a specific cluster name or _all for fan-out. Examples: ardenone-cluster, rs-manager-admin, _all\"\n          }\n        ],\n        \"responses\": {\n          \"200\": {\n            \"description\": \"List of namespaces\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"type\": \"object\"\n                }\n              }\n            }\n          },\n          \"401\": {\n            \"description\": \"Unauthorized\"\n          },\n          \"403\": {\n            \"description\": \"Forbidden (insufficient scope)\"\n          },\n          \"502\": {\n            \"description\": \"Upstream cluster unavailable\"\n          }\n        },\n        \"security\": [\n          {\n            \"BearerAuth\": []\n          }\n        ]\n      }\n    },\n    \"/k8s/{cluster}/api/v1/pods\": {\n      \"get\": {\n        \"summary\": \"List pods across all namespaces\",\n        \"operationId\": \"listAllPods\",\n        \"tags\": [\n          \"Pods\"\n        ],\n        \"parameters\": [\n          {\n            \"name\": \"cluster\",\n            \"in\": \"path\",\n            \"required\": true,\n            \"schema\": {\n              \"type\": \"string\"\n            },\n            \"description\": \"Target cluster instance. Use a specific cluster name or _all for fan-out. Examples: ardenone-cluster, rs-manager-admin, _all\"\n          }\n        ],\n        \"responses\": {\n          \"200\": {\n            \"description\": \"List of pods across all namespaces\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"type\": \"object\"\n                }\n              }\n            }\n          },\n          \"401\": {\n            \"description\": \"Unauthorized\"\n          },\n          \"403\": {\n            \"description\": \"Forbidden (insufficient scope)\"\n          },\n          \"502\": {\n            \"description\": \"Upstream cluster unavailable\"\n          }\n        },\n        \"security\": [\n          {\n            \"BearerAuth\": []\n          }\n        ]\n      }\n    }\n  },\n  \"components\": {\n    \"securitySchemes\": {\n      \"BearerAuth\": {\n        \"type\": \"http\",\n        \"scheme\": \"bearer\"\n      }\n    }\n  }\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "candidate_file": "seam-routes-subq-configmap.yml",
+      "target": "declarative-config/k8s/ardenone-cluster/seam/seam-routes-subq-configmap.yml",
+      "sha256": "a97154eeaad6abcbe2b3978fb89cc54301c9c35a1dae8a10490abe72c067b6be",
+      "resources": [
+        {
+          "apiVersion": "v1",
+          "kind": "ConfigMap",
+          "metadata": {
+            "name": "seam-routes-subq",
+            "namespace": "seam",
+            "labels": {
+              "app.kubernetes.io/name": "seam",
+              "app.kubernetes.io/component": "gateway"
+            }
+          },
+          "data": {
+            "subq-api.yaml": "{\n  \"x-seam-schema\": \"v1\",\n  \"x-seam-owner\": \"subq\",\n  \"x-api-version\": \"v1\",\n  \"x-upstream\": \"https://api.subq.ai\",\n  \"x-upstream-strip-prefix\": \"/subq\",\n  \"x-credential-source\": \"env\",\n  \"x-credential-env\": \"SEAM_CRED_SUBQ_API_KEY\",\n  \"x-inject-as\": {\n    \"kind\": \"bearer\"\n  },\n  \"x-credential-probe\": {\n    \"path\": \"/v1/models\",\n    \"method\": \"GET\",\n    \"interval\": \"1h\"\n  },\n  \"openapi\": \"3.1.0\",\n  \"info\": {\n    \"title\": \"Subquadratic Decisions API\",\n    \"version\": \"1.0.0\",\n    \"description\": \"Native Subquadratic Decisions API. SEAM injects the bearer credential server-side; callers use the public preview models and systemone endpoints without receiving the key.\"\n  },\n  \"paths\": {\n    \"/subq/v1/models\": {\n      \"get\": {\n        \"summary\": \"List Subquadratic models\",\n        \"operationId\": \"listSubqModels\",\n        \"responses\": {\n          \"200\": {\n            \"description\": \"Available models\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"type\": \"object\"\n                }\n              }\n            }\n          }\n        }\n      }\n    }\n  }\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "candidate_file": "seam-routes-unifi-configmap.yml",
+      "target": "declarative-config/k8s/ardenone-cluster/seam/seam-routes-unifi-configmap.yml",
+      "sha256": "1f846655d7527d8dd4d79dcf81d7f764314c2d31f6dbde6f25e1d993eb68ad25",
+      "resources": [
+        {
+          "apiVersion": "v1",
+          "kind": "ConfigMap",
+          "metadata": {
+            "name": "seam-routes-unifi",
+            "namespace": "seam",
+            "labels": {
+              "app.kubernetes.io/name": "seam",
+              "app.kubernetes.io/component": "gateway"
+            }
+          },
+          "data": {
+            "1-unifi-network-proxy.yaml": "{\n  \"x-seam-schema\": \"v1\",\n  \"x-seam-owner\": \"unifi\",\n  \"x-api-version\": \"v1\",\n  \"x-upstream\": \"https://unifi.ardenone.com/proxy/network/integration\",\n  \"x-upstream-strip-prefix\": \"/unifi\",\n  \"x-inject-as\": {\n    \"kind\": \"header\",\n    \"name\": \"X-API-KEY\"\n  },\n  \"x-required-scope\": \"unifi:read\",\n  \"openapi\": \"3.1.0\",\n  \"info\": {\n    \"title\": \"UniFi Network Integration API Proxy\",\n    \"version\": \"1.0.0\",\n    \"description\": \"Proxy to the self-hosted UniFi Network Controller's official Integration API (v1) at unifi.ardenone.com. SEAM injects the OpenBao-backed API key as X-API-KEY server-side; callers never see it. Read-only except two explicitly allowed mutations (WiFi broadcast update, device action) \\u2014 same authorized surface as the retired unifi-agent-proxy nginx sidecar it replaces. The official Integration API does not expose direct AP channel, width, or transmit-power updates; do not fall back to undocumented controller endpoints for those.\"\n  },\n  \"paths\": {\n    \"/unifi/v1/info\": {\n      \"get\": {\n        \"summary\": \"Get controller info\",\n        \"operationId\": \"getControllerInfo\",\n        \"responses\": {\n          \"200\": {\n            \"description\": \"Controller info\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"type\": \"object\"\n                }\n              }\n            }\n          }\n        },\n        \"security\": [\n          {\n            \"BearerAuth\": []\n          }\n        ]\n      }\n    },\n    \"/unifi/v1/sites\": {\n      \"get\": {\n        \"summary\": \"List sites\",\n        \"operationId\": \"listSites\",\n        \"description\": \"Call this first to obtain siteId for every other per-site route.\",\n        \"responses\": {\n          \"200\": {\n            \"description\": \"Sites\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"type\": \"object\"\n                }\n              }\n            }\n          }\n        },\n        \"security\": [\n          {\n            \"BearerAuth\": []\n          }\n        ]\n      }\n    },\n    \"/unifi/v1/pending-devices\": {\n      \"get\": {\n        \"summary\": \"List pending (unadopted) devices\",\n        \"operationId\": \"listPendingDevices\",\n        \"responses\": {\n          \"200\": {\n            \"description\": \"Pending devices\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"type\": \"object\"\n                }\n              }\n            }\n          }\n        },\n        \"security\": [\n          {\n            \"BearerAuth\": []\n          }\n        ]\n      }\n    },\n    \"/unifi/v1/sites/{siteId}/devices\": {\n      \"get\": {\n        \"summary\": \"List devices\",\n        \"operationId\": \"listDevices\",\n        \"parameters\": [\n          {\n            \"name\": \"siteId\",\n            \"in\": \"path\",\n            \"required\": true,\n            \"schema\": {\n              \"type\": \"string\"\n            }\n          },\n          {\n            \"name\": \"offset\",\n            \"in\": \"query\",\n            \"schema\": {\n              \"type\": \"integer\"\n            }\n          },\n          {\n            \"name\": \"limit\",\n            \"in\": \"query\",\n            \"schema\": {\n              \"type\": \"integer\"\n            }\n          },\n          {\n            \"name\": \"filter\",\n            \"in\": \"query\",\n            \"schema\": {\n              \"type\": \"string\"\n            }\n          }\n        ],\n        \"responses\": {\n          \"200\": {\n            \"description\": \"Devices\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"type\": \"object\"\n                }\n              }\n            }\n          }\n        },\n        \"security\": [\n          {\n            \"BearerAuth\": []\n          }\n        ]\n      }\n    },\n    \"/unifi/v1/sites/{siteId}/devices/{deviceId}\": {\n      \"get\": {\n        \"summary\": \"Get device\",\n        \"operationId\": \"getDevice\",\n        \"parameters\": [\n          {\n            \"name\": \"siteId\",\n            \"in\": \"path\",\n            \"required\": true,\n            \"schema\": {\n              \"type\": \"string\"\n            }\n          },\n          {\n            \"name\": \"deviceId\",\n            \"in\": \"path\",\n            \"required\": true,\n            \"schema\": {\n              \"type\": \"string\"\n            }\n          }\n        ],\n        \"responses\": {\n          \"200\": {\n            \"description\": \"Device\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"type\": \"object\"\n                }\n              }\n            }\n          }\n        },\n        \"security\": [\n          {\n            \"BearerAuth\": []\n          }\n        ]\n      }\n    },\n    \"/unifi/v1/sites/{siteId}/devices/{deviceId}/statistics/latest\": {\n      \"get\": {\n        \"summary\": \"Get device's latest statistics\",\n        \"operationId\": \"getDeviceLatestStatistics\",\n        \"parameters\": [\n          {\n            \"name\": \"siteId\",\n            \"in\": \"path\",\n            \"required\": true,\n            \"schema\": {\n              \"type\": \"string\"\n            }\n          },\n          {\n            \"name\": \"deviceId\",\n            \"in\": \"path\",\n            \"required\": true,\n            \"schema\": {\n              \"type\": \"string\"\n            }\n          }\n        ],\n        \"responses\": {\n          \"200\": {\n            \"description\": \"Latest statistics\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"type\": \"object\"\n                }\n              }\n            }\n          }\n        },\n        \"security\": [\n          {\n            \"BearerAuth\": []\n          }\n        ]\n      }\n    },\n    \"/unifi/v1/sites/{siteId}/clients\": {\n      \"get\": {\n        \"summary\": \"List clients\",\n        \"operationId\": \"listClients\",\n        \"parameters\": [\n          {\n            \"name\": \"siteId\",\n            \"in\": \"path\",\n            \"required\": true,\n            \"schema\": {\n              \"type\": \"string\"\n            }\n          },\n          {\n            \"name\": \"offset\",\n            \"in\": \"query\",\n            \"schema\": {\n              \"type\": \"integer\"\n            }\n          },\n          {\n            \"name\": \"limit\",\n            \"in\": \"query\",\n            \"schema\": {\n              \"type\": \"integer\"\n            }\n          },\n          {\n            \"name\": \"filter\",\n            \"in\": \"query\",\n            \"schema\": {\n              \"type\": \"string\"\n            }\n          }\n        ],\n        \"responses\": {\n          \"200\": {\n            \"description\": \"Clients\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"type\": \"object\"\n                }\n              }\n            }\n          }\n        },\n        \"security\": [\n          {\n            \"BearerAuth\": []\n          }\n        ]\n      }\n    },\n    \"/unifi/v1/sites/{siteId}/clients/{clientId}\": {\n      \"get\": {\n        \"summary\": \"Get client\",\n        \"operationId\": \"getClient\",\n        \"parameters\": [\n          {\n            \"name\": \"siteId\",\n            \"in\": \"path\",\n            \"required\": true,\n            \"schema\": {\n              \"type\": \"string\"\n            }\n          },\n          {\n            \"name\": \"clientId\",\n            \"in\": \"path\",\n            \"required\": true,\n            \"schema\": {\n              \"type\": \"string\"\n            }\n          }\n        ],\n        \"responses\": {\n          \"200\": {\n            \"description\": \"Client\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"type\": \"object\"\n                }\n              }\n            }\n          }\n        },\n        \"security\": [\n          {\n            \"BearerAuth\": []\n          }\n        ]\n      }\n    },\n    \"/unifi/v1/sites/{siteId}/wifi/broadcasts\": {\n      \"get\": {\n        \"summary\": \"List WiFi broadcasts (SSIDs)\",\n        \"operationId\": \"listWifiBroadcasts\",\n        \"parameters\": [\n          {\n            \"name\": \"siteId\",\n            \"in\": \"path\",\n            \"required\": true,\n            \"schema\": {\n              \"type\": \"string\"\n            }\n          },\n          {\n            \"name\": \"offset\",\n            \"in\": \"query\",\n            \"schema\": {\n              \"type\": \"integer\"\n            }\n          },\n          {\n            \"name\": \"limit\",\n            \"in\": \"query\",\n            \"schema\": {\n              \"type\": \"integer\"\n            }\n          },\n          {\n            \"name\": \"filter\",\n            \"in\": \"query\",\n            \"schema\": {\n              \"type\": \"string\"\n            }\n          }\n        ],\n        \"responses\": {\n          \"200\": {\n            \"description\": \"WiFi broadcasts\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"type\": \"object\"\n                }\n              }\n            }\n          }\n        },\n        \"security\": [\n          {\n            \"BearerAuth\": []\n          }\n        ]\n      }\n    },\n    \"/unifi/v1/sites/{siteId}/wifi/broadcasts/{wifiBroadcastId}\": {\n      \"get\": {\n        \"summary\": \"Get WiFi broadcast\",\n        \"operationId\": \"getWifiBroadcast\",\n        \"parameters\": [\n          {\n            \"name\": \"siteId\",\n            \"in\": \"path\",\n            \"required\": true,\n            \"schema\": {\n              \"type\": \"string\"\n            }\n          },\n          {\n            \"name\": \"wifiBroadcastId\",\n            \"in\": \"path\",\n            \"required\": true,\n            \"schema\": {\n              \"type\": \"string\"\n            }\n          }\n        ],\n        \"responses\": {\n          \"200\": {\n            \"description\": \"WiFi broadcast\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"type\": \"object\"\n                }\n              }\n            }\n          }\n        },\n        \"security\": [\n          {\n            \"BearerAuth\": []\n          }\n        ]\n      }\n    },\n    \"/unifi/v1/sites/{siteId}/networks\": {\n      \"get\": {\n        \"summary\": \"List networks\",\n        \"operationId\": \"listNetworks\",\n        \"parameters\": [\n          {\n            \"name\": \"siteId\",\n            \"in\": \"path\",\n            \"required\": true,\n            \"schema\": {\n              \"type\": \"string\"\n            }\n          }\n        ],\n        \"responses\": {\n          \"200\": {\n            \"description\": \"Networks\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"type\": \"object\"\n                }\n              }\n            }\n          }\n        },\n        \"security\": [\n          {\n            \"BearerAuth\": []\n          }\n        ]\n      }\n    },\n    \"/unifi/v1/sites/{siteId}/wans\": {\n      \"get\": {\n        \"summary\": \"List WANs\",\n        \"operationId\": \"listWans\",\n        \"parameters\": [\n          {\n            \"name\": \"siteId\",\n            \"in\": \"path\",\n            \"required\": true,\n            \"schema\": {\n              \"type\": \"string\"\n            }\n          }\n        ],\n        \"responses\": {\n          \"200\": {\n            \"description\": \"WANs\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"type\": \"object\"\n                }\n              }\n            }\n          }\n        },\n        \"security\": [\n          {\n            \"BearerAuth\": []\n          }\n        ]\n      }\n    },\n    \"/unifi/v1/sites/{siteId}/radius/profiles\": {\n      \"get\": {\n        \"summary\": \"List RADIUS profiles\",\n        \"operationId\": \"listRadiusProfiles\",\n        \"parameters\": [\n          {\n            \"name\": \"siteId\",\n            \"in\": \"path\",\n            \"required\": true,\n            \"schema\": {\n              \"type\": \"string\"\n            }\n          }\n        ],\n        \"responses\": {\n          \"200\": {\n            \"description\": \"RADIUS profiles\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"type\": \"object\"\n                }\n              }\n            }\n          }\n        },\n        \"security\": [\n          {\n            \"BearerAuth\": []\n          }\n        ]\n      }\n    },\n    \"/unifi/v1/sites/{siteId}/vpn/servers\": {\n      \"get\": {\n        \"summary\": \"List VPN servers\",\n        \"operationId\": \"listVpnServers\",\n        \"parameters\": [\n          {\n            \"name\": \"siteId\",\n            \"in\": \"path\",\n            \"required\": true,\n            \"schema\": {\n              \"type\": \"string\"\n            }\n          }\n        ],\n        \"responses\": {\n          \"200\": {\n            \"description\": \"VPN servers\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"type\": \"object\"\n                }\n              }\n            }\n          }\n        },\n        \"security\": [\n          {\n            \"BearerAuth\": []\n          }\n        ]\n      }\n    },\n    \"/unifi/v1/sites/{siteId}/vpn/site-to-site-tunnels\": {\n      \"get\": {\n        \"summary\": \"List site-to-site VPN tunnels\",\n        \"operationId\": \"listSiteToSiteTunnels\",\n        \"parameters\": [\n          {\n            \"name\": \"siteId\",\n            \"in\": \"path\",\n            \"required\": true,\n            \"schema\": {\n              \"type\": \"string\"\n            }\n          }\n        ],\n        \"responses\": {\n          \"200\": {\n            \"description\": \"Site-to-site tunnels\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"type\": \"object\"\n                }\n              }\n            }\n          }\n        },\n        \"security\": [\n          {\n            \"BearerAuth\": []\n          }\n        ]\n      }\n    },\n    \"/unifi/v1/sites/{siteId}/firewall/policies\": {\n      \"get\": {\n        \"summary\": \"List firewall policies\",\n        \"operationId\": \"listFirewallPolicies\",\n        \"parameters\": [\n          {\n            \"name\": \"siteId\",\n            \"in\": \"path\",\n            \"required\": true,\n            \"schema\": {\n              \"type\": \"string\"\n            }\n          }\n        ],\n        \"responses\": {\n          \"200\": {\n            \"description\": \"Firewall policies\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"type\": \"object\"\n                }\n              }\n            }\n          }\n        },\n        \"security\": [\n          {\n            \"BearerAuth\": []\n          }\n        ]\n      }\n    },\n    \"/unifi/v1/sites/{siteId}/firewall/zones\": {\n      \"get\": {\n        \"summary\": \"List firewall zones\",\n        \"operationId\": \"listFirewallZones\",\n        \"parameters\": [\n          {\n            \"name\": \"siteId\",\n            \"in\": \"path\",\n            \"required\": true,\n            \"schema\": {\n              \"type\": \"string\"\n            }\n          }\n        ],\n        \"responses\": {\n          \"200\": {\n            \"description\": \"Firewall zones\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"type\": \"object\"\n                }\n              }\n            }\n          }\n        },\n        \"security\": [\n          {\n            \"BearerAuth\": []\n          }\n        ]\n      }\n    },\n    \"/unifi/v1/sites/{siteId}/acl-rules\": {\n      \"get\": {\n        \"summary\": \"List ACL rules\",\n        \"operationId\": \"listAclRules\",\n        \"parameters\": [\n          {\n            \"name\": \"siteId\",\n            \"in\": \"path\",\n            \"required\": true,\n            \"schema\": {\n              \"type\": \"string\"\n            }\n          }\n        ],\n        \"responses\": {\n          \"200\": {\n            \"description\": \"ACL rules\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"type\": \"object\"\n                }\n              }\n            }\n          }\n        },\n        \"security\": [\n          {\n            \"BearerAuth\": []\n          }\n        ]\n      }\n    },\n    \"/unifi/v1/sites/{siteId}/dns/policies\": {\n      \"get\": {\n        \"summary\": \"List DNS policies\",\n        \"operationId\": \"listDnsPolicies\",\n        \"parameters\": [\n          {\n            \"name\": \"siteId\",\n            \"in\": \"path\",\n            \"required\": true,\n            \"schema\": {\n              \"type\": \"string\"\n            }\n          }\n        ],\n        \"responses\": {\n          \"200\": {\n            \"description\": \"DNS policies\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"type\": \"object\"\n                }\n              }\n            }\n          }\n        },\n        \"security\": [\n          {\n            \"BearerAuth\": []\n          }\n        ]\n      }\n    },\n    \"/unifi/v1/sites/{siteId}/traffic-matching-lists\": {\n      \"get\": {\n        \"summary\": \"List traffic matching lists\",\n        \"operationId\": \"listTrafficMatchingLists\",\n        \"parameters\": [\n          {\n            \"name\": \"siteId\",\n            \"in\": \"path\",\n            \"required\": true,\n            \"schema\": {\n              \"type\": \"string\"\n            }\n          }\n        ],\n        \"responses\": {\n          \"200\": {\n            \"description\": \"Traffic matching lists\",\n            \"content\": {\n              \"application/json\": {\n                \"schema\": {\n                  \"type\": \"object\"\n                }\n              }\n            }\n          }\n        },\n        \"security\": [\n          {\n            \"BearerAuth\": []\n          }\n        ]\n      }\n    }\n  },\n  \"components\": {\n    \"securitySchemes\": {\n      \"BearerAuth\": {\n        \"type\": \"http\",\n        \"scheme\": \"bearer\"\n      }\n    }\n  },\n  \"x-credential-source\": \"file\",\n  \"x-credential-file\": \"SEAM_CRED_UNIFI_API_KEY\"\n}\n"
+          }
+        }
+      ]
+    },
+    {
+      "candidate_file": "seam-service.yml",
+      "target": "declarative-config/k8s/ardenone-cluster/seam/seam-service.yml",
+      "sha256": "818d0e035238ace9367a73fae1ed92b0d70f9567a44bae00bda871c6800ebe27",
+      "resources": [
+        {
+          "apiVersion": "v1",
+          "kind": "Service",
+          "metadata": {
+            "name": "seam",
+            "namespace": "seam",
+            "labels": {
+              "app.kubernetes.io/name": "seam",
+              "app.kubernetes.io/component": "gateway"
+            },
+            "annotations": {
+              "prometheus.io/scrape": "true",
+              "prometheus.io/port": "8081",
+              "prometheus.io/path": "/_seam/metrics"
+            }
+          },
+          "spec": {
+            "type": "ClusterIP",
+            "selector": {
+              "app.kubernetes.io/name": "seam",
+              "app.kubernetes.io/component": "gateway"
+            },
+            "ports": [
+              {
+                "name": "caller",
+                "port": 8080,
+                "targetPort": 8080,
+                "protocol": "TCP"
+              },
+              {
+                "name": "operator",
+                "port": 8081,
+                "targetPort": 8081,
+                "protocol": "TCP"
+              }
+            ]
+          }
+        },
+        {
+          "apiVersion": "v1",
+          "kind": "Service",
+          "metadata": {
+            "name": "seam-tailscale",
+            "namespace": "seam",
+            "labels": {
+              "app.kubernetes.io/name": "seam",
+              "app.kubernetes.io/component": "gateway"
+            },
+            "annotations": {
+              "tailscale.com/expose": "true",
+              "tailscale.com/hostname": "seam-ardenone-cluster",
+              "tailscale.com/tags": "tag:seam"
+            }
+          },
+          "spec": {
+            "type": "ClusterIP",
+            "selector": {
+              "app.kubernetes.io/name": "seam",
+              "app.kubernetes.io/component": "gateway"
+            },
+            "ports": [
+              {
+                "name": "caller",
+                "port": 8080,
+                "targetPort": 8080,
+                "protocol": "TCP"
+              },
+              {
+                "name": "operator",
+                "port": 8081,
+                "targetPort": 8081,
+                "protocol": "TCP"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "candidate_file": "seam-serviceaccount.yml",
+      "target": "declarative-config/k8s/ardenone-cluster/seam/seam-serviceaccount.yml",
+      "sha256": "29595add77a5bc1f8480b81e3d708ae4fb01b99f01808852287d890726ae8d27",
+      "resources": [
+        {
+          "apiVersion": "v1",
+          "kind": "ServiceAccount",
+          "metadata": {
+            "name": "seam",
+            "namespace": "seam",
+            "labels": {
+              "app.kubernetes.io/name": "seam",
+              "app.kubernetes.io/component": "gateway"
+            }
+          }
+        },
+        {
+          "apiVersion": "rbac.authorization.k8s.io/v1",
+          "kind": "Role",
+          "metadata": {
+            "name": "seam-lease",
+            "namespace": "seam",
+            "labels": {
+              "app.kubernetes.io/name": "seam",
+              "app.kubernetes.io/component": "gateway"
+            }
+          },
+          "rules": [
+            {
+              "apiGroups": [
+                "coordination.k8s.io"
+              ],
+              "resources": [
+                "leases"
+              ],
+              "verbs": [
+                "get",
+                "create",
+                "update"
+              ]
+            }
+          ]
+        },
+        {
+          "apiVersion": "rbac.authorization.k8s.io/v1",
+          "kind": "RoleBinding",
+          "metadata": {
+            "name": "seam-lease",
+            "namespace": "seam",
+            "labels": {
+              "app.kubernetes.io/name": "seam",
+              "app.kubernetes.io/component": "gateway"
+            }
+          },
+          "roleRef": {
+            "apiGroup": "rbac.authorization.k8s.io",
+            "kind": "Role",
+            "name": "seam-lease"
+          },
+          "subjects": [
+            {
+              "kind": "ServiceAccount",
+              "name": "seam",
+              "namespace": "seam"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "candidate_file": "seam-upstream-ca-configmap.yml",
+      "target": "declarative-config/k8s/ardenone-cluster/seam/seam-upstream-ca-configmap.yml",
+      "sha256": "1632da9402f59474c9b5e0b74d256c14fe37fb15cc48f997da3735b9527fc149",
+      "resources": [
+        {
+          "apiVersion": "v1",
+          "kind": "ConfigMap",
+          "metadata": {
+            "name": "seam-upstream-ca",
+            "namespace": "seam",
+            "labels": {
+              "app.kubernetes.io/name": "seam",
+              "app.kubernetes.io/component": "gateway"
+            }
+          },
+          "data": {}
+        }
+      ]
+    }
+  ],
+  "delivery_contract": "ESO env Subq + ESO file UniFi + pass-through surviving observers/ArgoCD; no direct gateway Bao role or private image-pull credential needed",
+  "deployment_authority": "standby_only_until_fence_fresh_authority_and_functional_acceptance",
+  "candidate_location": "/home/coding/scratch/seam-destination-20261207/candidate-manifests",
+  "holds": "All Q1-Q7, C03, commitgraph recovery, private69722c82 needs-input, trading/provider/ACL/retirement holds remain",
+  "schema_reference_is_not_a_literal_kubernetes_data_value": true
+}

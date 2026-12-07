@@ -1,0 +1,459 @@
+{
+  "classification": "OBSERVED_SOURCE_CONFIGURATION_NOT_DESTINATION_PROVISIONING",
+  "source_fragments": [
+    {
+      "source": "/home/coding/declarative-config/k8s/rs-manager/seam/configmap-routes-argocd-ro.yaml",
+      "file": "argocd-read-only-proxy.yaml",
+      "owner": "argocd-ro",
+      "extensions": {
+        "x-seam-schema": "v1",
+        "x-seam-owner": "argocd-ro",
+        "x-api-version": "v1",
+        "x-upstream": "https://argocd-ro-ardenone-manager-ts.ardenone.com:8444",
+        "x-upstream-strip-prefix": "/argocd",
+        "x-required-scope": "argocd:read"
+      },
+      "operations": [
+        {
+          "path": "/argocd/api/v1/applications",
+          "method": "GET",
+          "scope": null,
+          "operationId": "listApplications"
+        },
+        {
+          "path": "/argocd/api/v1/applications/{name}",
+          "method": "GET",
+          "scope": null,
+          "operationId": "getApplication"
+        },
+        {
+          "path": "/argocd/api/v1/clusters",
+          "method": "GET",
+          "scope": null,
+          "operationId": "listClusters"
+        }
+      ]
+    },
+    {
+      "source": "/home/coding/declarative-config/k8s/rs-manager/seam/configmap-routes-k8s.yaml",
+      "file": "k8s-api-proxy.yaml",
+      "owner": "k8s",
+      "extensions": {
+        "x-seam-schema": "v1",
+        "x-seam-owner": "k8s",
+        "x-api-version": "v1",
+        "x-instance-param": "cluster",
+        "x-upstream-map": {
+          "agent-sandbox": {
+            "url": "http://traefik-agent-sandbox:8001",
+            "plaintext": "acknowledged",
+            "vaultPath": "seam/routes/k8s/agent-sandbox-observer-token",
+            "injectAs": {
+              "kind": "bearer"
+            },
+            "probeInterval": "1h",
+            "requiredScope": "k8s-ro:get"
+          },
+          "ardenone-cluster": {
+            "url": "http://traefik-ardenone-cluster:8001",
+            "plaintext": "acknowledged",
+            "vaultPath": "seam/routes/k8s/ardenone-cluster-observer-token",
+            "injectAs": {
+              "kind": "bearer"
+            },
+            "probeInterval": "1h",
+            "requiredScope": "k8s-ro:get"
+          },
+          "apexalgo-iad": {
+            "url": "http://traefik-apexalgo-iad:8001",
+            "plaintext": "acknowledged",
+            "vaultPath": "seam/routes/k8s/apexalgo-iad-observer-token",
+            "injectAs": {
+              "kind": "bearer"
+            },
+            "probeInterval": "1h",
+            "requiredScope": "k8s-ro:get"
+          },
+          "ardenone-manager": {
+            "url": "http://traefik-ardenone-manager:8001",
+            "plaintext": "acknowledged",
+            "vaultPath": "seam/routes/k8s/ardenone-manager-observer-token",
+            "injectAs": {
+              "kind": "bearer"
+            },
+            "probeInterval": "1h",
+            "requiredScope": "k8s-ro:get"
+          },
+          "rs-manager": {
+            "url": "http://traefik-rs-manager:8001",
+            "plaintext": "acknowledged",
+            "vaultPath": "seam/routes/k8s/rs-manager-observer-token",
+            "injectAs": {
+              "kind": "bearer"
+            },
+            "probeInterval": "1h",
+            "requiredScope": "k8s-ro:get"
+          },
+          "iad-ci": {
+            "url": "http://traefik-iad-ci:8001",
+            "plaintext": "acknowledged",
+            "vaultPath": "seam/routes/k8s/iad-ci-observer-token",
+            "injectAs": {
+              "kind": "bearer"
+            },
+            "probeInterval": "1h",
+            "requiredScope": "k8s-ro:get"
+          },
+          "iad-kalshi": {
+            "url": "http://kubectl-proxy-iad-kalshi:8001",
+            "plaintext": "acknowledged",
+            "vaultPath": "seam/routes/k8s/iad-kalshi-observer-token",
+            "injectAs": {
+              "kind": "bearer"
+            },
+            "probeInterval": "1h",
+            "requiredScope": "k8s-ro:get"
+          },
+          "ord-devimprint": {
+            "url": "http://traefik-ord-devimprint:8001",
+            "plaintext": "acknowledged",
+            "vaultPath": "seam/routes/k8s/ord-devimprint-observer-token",
+            "injectAs": {
+              "kind": "bearer"
+            },
+            "probeInterval": "1h",
+            "requiredScope": "k8s-ro:get"
+          },
+          "iad-options": {
+            "url": "http://traefik-iad-options:8001",
+            "plaintext": "acknowledged",
+            "vaultPath": "seam/routes/k8s/iad-options-observer-token",
+            "injectAs": {
+              "kind": "bearer"
+            },
+            "probeInterval": "1h",
+            "requiredScope": "k8s-ro:get"
+          },
+          "rs-manager-admin": {
+            "url": "https://kubernetes.default.svc",
+            "vaultPath": "seam/routes/k8s/rs-manager-admin-token",
+            "injectAs": {
+              "kind": "bearer"
+            },
+            "probeInterval": "45m",
+            "requiredScope": "k8s-rw:get"
+          }
+        },
+        "x-credential-probe": {
+          "path": "/api/v1/namespaces/default",
+          "method": "GET",
+          "interval": "1h"
+        },
+        "x-required-scope": "k8s-ro:get",
+        "x-fanout-scope": "k8s-ro:fanout"
+      },
+      "operations": [
+        {
+          "path": "/k8s/{cluster}/api/v1/namespaces/{namespace}/pods",
+          "method": "GET",
+          "scope": null,
+          "operationId": "listPods"
+        },
+        {
+          "path": "/k8s/{cluster}/api/v1/namespaces",
+          "method": "GET",
+          "scope": null,
+          "operationId": "listNamespaces"
+        },
+        {
+          "path": "/k8s/{cluster}/api/v1/pods",
+          "method": "GET",
+          "scope": null,
+          "operationId": "listAllPods"
+        }
+      ]
+    },
+    {
+      "source": "/home/coding/declarative-config/k8s/rs-manager/seam/configmap-routes-subq.yaml",
+      "file": "subq-api.yaml",
+      "owner": "subq",
+      "extensions": {
+        "x-seam-schema": "v1",
+        "x-seam-owner": "subq",
+        "x-api-version": "v1",
+        "x-upstream": "https://api.subq.ai",
+        "x-upstream-strip-prefix": "/subq",
+        "x-credential-source": "env",
+        "x-credential-env": "SEAM_CRED_SUBQ_API_KEY",
+        "x-inject-as": {
+          "kind": "bearer"
+        },
+        "x-credential-probe": {
+          "path": "/v1/models",
+          "method": "GET",
+          "interval": "1h"
+        }
+      },
+      "operations": [
+        {
+          "path": "/subq/v1/models",
+          "method": "GET",
+          "scope": null,
+          "operationId": "listSubqModels"
+        },
+        {
+          "path": "/subq/v1/systemone",
+          "method": "POST",
+          "scope": null,
+          "operationId": "runSubqDecision"
+        }
+      ]
+    },
+    {
+      "source": "/home/coding/declarative-config/k8s/rs-manager/seam/configmap-routes-unifi.yaml",
+      "file": "1-unifi-network-proxy.yaml",
+      "owner": "unifi",
+      "extensions": {
+        "x-seam-schema": "v1",
+        "x-seam-owner": "unifi",
+        "x-api-version": "v1",
+        "x-upstream": "https://unifi.ardenone.com/proxy/network/integration",
+        "x-upstream-strip-prefix": "/unifi",
+        "x-vault-path": "rs-manager/rs-manager/seam/routes/unifi/api-key",
+        "x-inject-as": {
+          "kind": "header",
+          "name": "X-API-KEY"
+        },
+        "x-required-scope": "unifi:read"
+      },
+      "operations": [
+        {
+          "path": "/unifi/v1/info",
+          "method": "GET",
+          "scope": null,
+          "operationId": "getControllerInfo"
+        },
+        {
+          "path": "/unifi/v1/sites",
+          "method": "GET",
+          "scope": null,
+          "operationId": "listSites"
+        },
+        {
+          "path": "/unifi/v1/pending-devices",
+          "method": "GET",
+          "scope": null,
+          "operationId": "listPendingDevices"
+        },
+        {
+          "path": "/unifi/v1/sites/{siteId}/devices",
+          "method": "GET",
+          "scope": null,
+          "operationId": "listDevices"
+        },
+        {
+          "path": "/unifi/v1/sites/{siteId}/devices/{deviceId}",
+          "method": "GET",
+          "scope": null,
+          "operationId": "getDevice"
+        },
+        {
+          "path": "/unifi/v1/sites/{siteId}/devices/{deviceId}/statistics/latest",
+          "method": "GET",
+          "scope": null,
+          "operationId": "getDeviceLatestStatistics"
+        },
+        {
+          "path": "/unifi/v1/sites/{siteId}/devices/{deviceId}/actions",
+          "method": "POST",
+          "scope": "unifi:write",
+          "operationId": "executeDeviceAction"
+        },
+        {
+          "path": "/unifi/v1/sites/{siteId}/clients",
+          "method": "GET",
+          "scope": null,
+          "operationId": "listClients"
+        },
+        {
+          "path": "/unifi/v1/sites/{siteId}/clients/{clientId}",
+          "method": "GET",
+          "scope": null,
+          "operationId": "getClient"
+        },
+        {
+          "path": "/unifi/v1/sites/{siteId}/wifi/broadcasts",
+          "method": "GET",
+          "scope": null,
+          "operationId": "listWifiBroadcasts"
+        },
+        {
+          "path": "/unifi/v1/sites/{siteId}/wifi/broadcasts/{wifiBroadcastId}",
+          "method": "GET",
+          "scope": null,
+          "operationId": "getWifiBroadcast"
+        },
+        {
+          "path": "/unifi/v1/sites/{siteId}/wifi/broadcasts/{wifiBroadcastId}",
+          "method": "PUT",
+          "scope": "unifi:write",
+          "operationId": "updateWifiBroadcast"
+        },
+        {
+          "path": "/unifi/v1/sites/{siteId}/networks",
+          "method": "GET",
+          "scope": null,
+          "operationId": "listNetworks"
+        },
+        {
+          "path": "/unifi/v1/sites/{siteId}/wans",
+          "method": "GET",
+          "scope": null,
+          "operationId": "listWans"
+        },
+        {
+          "path": "/unifi/v1/sites/{siteId}/radius/profiles",
+          "method": "GET",
+          "scope": null,
+          "operationId": "listRadiusProfiles"
+        },
+        {
+          "path": "/unifi/v1/sites/{siteId}/vpn/servers",
+          "method": "GET",
+          "scope": null,
+          "operationId": "listVpnServers"
+        },
+        {
+          "path": "/unifi/v1/sites/{siteId}/vpn/site-to-site-tunnels",
+          "method": "GET",
+          "scope": null,
+          "operationId": "listSiteToSiteTunnels"
+        },
+        {
+          "path": "/unifi/v1/sites/{siteId}/firewall/policies",
+          "method": "GET",
+          "scope": null,
+          "operationId": "listFirewallPolicies"
+        },
+        {
+          "path": "/unifi/v1/sites/{siteId}/firewall/zones",
+          "method": "GET",
+          "scope": null,
+          "operationId": "listFirewallZones"
+        },
+        {
+          "path": "/unifi/v1/sites/{siteId}/acl-rules",
+          "method": "GET",
+          "scope": null,
+          "operationId": "listAclRules"
+        },
+        {
+          "path": "/unifi/v1/sites/{siteId}/dns/policies",
+          "method": "GET",
+          "scope": null,
+          "operationId": "listDnsPolicies"
+        },
+        {
+          "path": "/unifi/v1/sites/{siteId}/traffic-matching-lists",
+          "method": "GET",
+          "scope": null,
+          "operationId": "listTrafficMatchingLists"
+        }
+      ]
+    }
+  ],
+  "proposed_destination_observer_credentials": {
+    "ardenone-cluster": {
+      "full_path": "secret/ardenone-cluster/seam/routes/k8s/ardenone-cluster-observer-token",
+      "vault_path_without_mount": "ardenone-cluster/seam/routes/k8s/ardenone-cluster-observer-token",
+      "producer": "authorized ardenone-cluster observer-token issuer; no token requested or minted"
+    },
+    "ardenone-manager": {
+      "full_path": "secret/ardenone-cluster/seam/routes/k8s/ardenone-manager-observer-token",
+      "vault_path_without_mount": "ardenone-cluster/seam/routes/k8s/ardenone-manager-observer-token",
+      "producer": "authorized ardenone-manager observer-token issuer; no token requested or minted"
+    },
+    "interpretation": "CONDITIONAL ONLY, NOT NEEDED: recommended destination uses existing credential-free observer channels, no new token copy"
+  },
+  "recommended_destination": [
+    {
+      "owner": "argocd-ro",
+      "file": "argocd-read-only-proxy.yaml",
+      "read_operations": 3,
+      "extensions": {
+        "x-seam-schema": "v1",
+        "x-seam-owner": "argocd-ro",
+        "x-api-version": "v1",
+        "x-upstream": "https://argocd-ro-ardenone-manager-ts.ardenone.com:8444",
+        "x-upstream-strip-prefix": "/argocd",
+        "x-required-scope": "argocd:read"
+      }
+    },
+    {
+      "owner": "k8s",
+      "file": "k8s-api-proxy.yaml",
+      "read_operations": 3,
+      "extensions": {
+        "x-seam-schema": "v1",
+        "x-seam-owner": "k8s",
+        "x-api-version": "v1",
+        "x-instance-param": "cluster",
+        "x-upstream-map": {
+          "ardenone-cluster": {
+            "url": "http://traefik-ardenone-cluster:8001",
+            "plaintext": "acknowledged",
+            "requiredScope": "k8s-ro:get"
+          },
+          "ardenone-manager": {
+            "url": "http://traefik-ardenone-manager:8001",
+            "plaintext": "acknowledged",
+            "requiredScope": "k8s-ro:get"
+          }
+        },
+        "x-required-scope": "k8s-ro:get",
+        "x-fanout-scope": "k8s-ro:fanout"
+      }
+    },
+    {
+      "owner": "subq",
+      "file": "subq-api.yaml",
+      "read_operations": 1,
+      "extensions": {
+        "x-seam-schema": "v1",
+        "x-seam-owner": "subq",
+        "x-api-version": "v1",
+        "x-upstream": "https://api.subq.ai",
+        "x-upstream-strip-prefix": "/subq",
+        "x-credential-source": "env",
+        "x-credential-env": "SEAM_CRED_SUBQ_API_KEY",
+        "x-inject-as": {
+          "kind": "bearer"
+        },
+        "x-credential-probe": {
+          "path": "/v1/models",
+          "method": "GET",
+          "interval": "1h"
+        }
+      }
+    },
+    {
+      "owner": "unifi",
+      "file": "1-unifi-network-proxy.yaml",
+      "read_operations": 20,
+      "extensions": {
+        "x-seam-schema": "v1",
+        "x-seam-owner": "unifi",
+        "x-api-version": "v1",
+        "x-upstream": "https://unifi.ardenone.com/proxy/network/integration",
+        "x-upstream-strip-prefix": "/unifi",
+        "x-inject-as": {
+          "kind": "header",
+          "name": "X-API-KEY"
+        },
+        "x-required-scope": "unifi:read",
+        "x-credential-source": "file",
+        "x-credential-file": "SEAM_CRED_UNIFI_API_KEY"
+      }
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "image": "ghcr.io/jedarden/seam@sha256:08a4edb569c7d8bba0b5c355ee5d1674a211fbfe051cd20d644c5f118b27b827",
+  "channel": "anonymous public GHCR pull; no ambient/source credential",
+  "copy_started_at": "2026-12-07T22:28:22.012224+00:00",
+  "host": "codinghome",
+  "destination": "/home/coding/scratch/seam-destination-20261207/seam-0.1.21-oci",
+  "blobs": [
+    {
+      "digest": "sha256:08a4edb569c7d8bba0b5c355ee5d1674a211fbfe051cd20d644c5f118b27b827",
+      "bytes": 428,
+      "file": "/home/coding/scratch/seam-destination-20261207/seam-0.1.21-oci/blobs/sha256/08a4edb569c7d8bba0b5c355ee5d1674a211fbfe051cd20d644c5f118b27b827",
+      "download_digest_verified": true,
+      "independent_readback_verified": true
+    },
+    {
+      "digest": "sha256:070e7242474d098659001a5fff954328c98a6a511ec7bb4beaf29ea6b44ebe2c",
+      "bytes": 633,
+      "file": "/home/coding/scratch/seam-destination-20261207/seam-0.1.21-oci/blobs/sha256/070e7242474d098659001a5fff954328c98a6a511ec7bb4beaf29ea6b44ebe2c",
+      "download_digest_verified": true,
+      "independent_readback_verified": true
+    },
+    {
+      "digest": "sha256:7bfb00d897a8deb7ed95854f6ada29166a044b7033e181d397349fc4b4091370",
+      "bytes": 14454411,
+      "file": "/home/coding/scratch/seam-destination-20261207/seam-0.1.21-oci/blobs/sha256/7bfb00d897a8deb7ed95854f6ada29166a044b7033e181d397349fc4b4091370",
+      "download_digest_verified": true,
+      "independent_readback_verified": true
+    }
+  ],
+  "scope": "Binary image custody only, not service/credential/source-retirement acceptance",
+  "copy_finished_at": "2026-12-07T22:28:23.461098+00:00",
+  "bytes": 14455472,
+  "custodian": "operator jedarden; SEAM task eb0c04d0 local custody on codinghome; no second-host backup claimed",
+  "all_blobs_verified": true,
+  "binary": {
+    "file": "/home/coding/scratch/seam-destination-20261207/pinned-seam-0.1.21",
+    "sha256": "6f2b4d55eaa67a7775d2f19a58ec0399bdf3c2b866950d07a583f28c9e6c6a96",
+    "bytes": 38121634,
+    "version_command_exit": 1,
+    "version_output": "",
+    "os": "linux",
+    "architecture": "amd64",
+    "image_env_names": [
+      "PATH"
+    ],
+    "go_build_metadata_exit": 0,
+    "buildinfo": {},
+    "version_command_limitation": "This pinned CLI supports no version or --version subcommand; both attempts exit1. Build metadata and successful lint identify the binary instead."
+  }
+}
