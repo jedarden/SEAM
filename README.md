@@ -1,5 +1,10 @@
 # SEAM
 
+> **Archived 2026-12-14.** SEAM is no longer deployed or developed. Its last host
+> cluster was retired on 2026-12-08, and each route now has a direct replacement:
+> read-only `kubectl` proxies for cluster and ArgoCD reads, and dedicated proxies
+> for the Z.ai and Twitter APIs.
+
 Self-documenting Endpoint Access Mediator — a single unified HTTP endpoint that proxies to multiple authenticated backend services, injecting the required secret into each request server-side (from OpenBao) before forwarding it on, then passing the response back. Calling agents never see the secret; malformed requests are guided toward the correct shape via a self-describing OpenAPI spec instead of a bare error.
 
 ## Structure
